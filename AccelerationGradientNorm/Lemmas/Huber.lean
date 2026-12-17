@@ -112,7 +112,7 @@ theorem plateau_bound (β : ℕ → ℕ → ℝ) (L : ℝ) (hL : 0 < L) (b : Boo
   rw [min_eq_right (by linarith [huber_row_le β (le_refl N)]), one_pow] at h
   exact h
 
-/-- Lemma 2. The new record occurs at horizon n+1. -/
+/-- Lemma 2. Threshold crossing for L > 0 at a new record at horizon n+1. -/
 theorem crossing_bound (β : ℕ → ℕ → ℝ) (L : ℝ) (hL : 0 < L) (b : Bool) (n : ℕ)
     (h : record β n < record β (n+1)) :
     ENNReal.ofReal ((record β (n+1) - record β n - 1)^2 / (record β n + 1/2)) ≤

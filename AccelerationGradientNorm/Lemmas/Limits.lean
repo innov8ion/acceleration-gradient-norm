@@ -77,7 +77,7 @@ private theorem lower_of_cap (β : ℕ → ℕ → ℝ) (L : ℝ) (hL : 0 < L) (
   rw [← mul_div_assoc, div_le_div_iff₀ ha' hd]
   linarith
 
-/-- Theorem 4. This includes the restriction to one dimension. -/
+/-- Theorem 4. Anytime lower bound for L > 0, including the real line alone. -/
 theorem anytime_bound (β : ℕ → ℕ → ℝ) (L : ℝ) (hL : 0 < L) (b : Bool) :
     ENNReal.ofReal (1/2) ≤ limsup (scaled β L b) atTop := by
   by_contra! h
@@ -91,8 +91,9 @@ theorem anytime_bound (β : ℕ → ℕ → ℝ) (L : ℝ) (hL : 0 < L) (b : Boo
   rw [hr] at hl
   exact h.not_ge (hl.trans (liminf_le_limsup))
 
-/-- Corollary 5. Either the limsup is infinite or the liminf has the stated
-strictly positive lower bound. Only the finite branch uses the real value γ. -/
+/-- Corollary 5. For L > 0, either the limsup of scaled performance is infinite
+or the liminf has the stated strictly positive lower bound. Only the finite
+branch uses the real value γ. -/
 theorem tradeoff_bound (β : ℕ → ℕ → ℝ) (L : ℝ) (hL : 0 < L) (b : Bool) :
     limsup (scaled β L b) atTop = ⊤ ∨
     (∃ γ : ℝ, 0 ≤ γ ∧ limsup (scaled β L b) atTop = ENNReal.ofReal γ ∧

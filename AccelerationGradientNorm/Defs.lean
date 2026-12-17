@@ -6,7 +6,8 @@ public import Mathlib
 # Last-iterate performance of linear-span methods
 
 Vernimmen and Glineur, arXiv:2609.05710v1. A single real table β, indexed by past
-gradient i and output row k, is fixed before the run. Only i < k is used.
+gradient i and output row k, is fixed before the run. Only i < k is used. The performance
+model assumes L > 0 throughout. The scalar growth lemma is independent of L.
 -/
 
 public section

@@ -54,7 +54,7 @@ private lemma no_harmonic_descent (u : ℕ → ℝ) (hu : ∀ n, 0 ≤ u n)
     (hH.eventually (eventually_gt_atTop ((u N + η * H N) / η)))).exists
   linarith [bound n hn, hu n, (div_lt_iff₀ hη).mp hn']
 
-/-- Lemma 8. The limsup upper bound in its eventual form for every strict majorant. -/
+/-- Lemma 8. Scalar growth under the eventual increment bound for γ > 0. -/
 theorem scalar_growth_bound (B : ℕ → ℝ) (hB : ∀ n, 0 ≤ B n) (hm : Monotone B)
     (γ : ℝ) (hγ : 0 < γ)
     (h : ∀ᶠ n in atTop, B (n+1) - B n ≤ 1 + Real.sqrt (γ * (B n + 1/2) / (n+1 : ℝ))) :
