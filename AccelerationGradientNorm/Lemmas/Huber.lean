@@ -40,9 +40,9 @@ private lemma huber_row_le (β : ℕ → ℕ → ℝ) {i n : ℕ} (hi : i ≤ n)
     (∑ j ∈ Finset.range i, β j i) ≤ record β n :=
   Finset.le_sup' (fun k => ∑ j ∈ Finset.range k, β j k) (Finset.mem_range.mpr (Nat.lt_succ_of_le hi))
 
-/-- A record cap R on all rows strictly before N suffices. The last row may
-overshoot it. For δ = 1/(R+1), the final gradient divided by Lδ is the
-minimum of 1 and x_N/δ. The initial objective gap is Lδ²(R+1/2). -/
+/-- For L > 0, a nonnegative upper bound R on the row sums strictly before N
+suffices. The last row sum may exceed R. For δ = 1/(R+1), the final gradient
+divided by Lδ is the minimum of 1 and x_N/δ. The initial gap is Lδ²(R+1/2). -/
 private lemma huber_bound (β : ℕ → ℕ → ℝ) (L : ℝ) (hL : 0 < L) (b : Bool)
     (N : ℕ) (R : ℝ) (hR : 0 ≤ R)
     (cap : ∀ i < N, (∑ j ∈ Finset.range i, β j i) ≤ R) :

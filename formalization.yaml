@@ -47,6 +47,7 @@ automation:
   notes: "AI-assisted formalization under human direction. Two Astra High proof helpers handled the Huber construction and scalar growth. The main session proved the limiting inequalities and checked the integrated development."
 fidelity:
   divergences: >-
+    The performance bounds explicitly require L > 0, as the paper uses 1/L.
     The boolean selects all dimensions (false) or the real line (true).
     Including the real line explicitly duplicates dimension one up to isometry.
     Both Huber inequalities and the tradeoff also cover the real line alone.
@@ -58,7 +59,7 @@ fidelity:
 review:
   status: "self-assessed"
   reviewers: []
-  notes: "Drafted by GPT-6.3 Astra High. Independent cross-family Stage 2 audit by Claude Opus 5.5 High passed the statements and failed the record on the zero-liminf implication. A fresh Claude Opus 5.5 record-only recheck passed after the coverage correction. No peer review."
+  notes: "Drafted by GPT-6.3 Astra High. Independent cross-family Stage 2 audit by Claude Opus 5.5 High passed the statements and failed the record on the zero-liminf implication. A fresh Claude Opus 5.5 record-only recheck passed after the coverage correction. The first Stage 4 record audit identified an omitted nonnegativity condition in a helper comment, now corrected. No peer review."
 alignment:
   namespace: "AccelerationGradientNorm"
   inventory: "all-results"
@@ -87,7 +88,7 @@ alignment:
       lean: "AccelerationGradientNorm.tradeoff"
       module: "Solution"
       status: "proved"
-      note: "If the liminf of N times the performance is zero, its limsup is infinite because the finite branch forces a positive liminf. No separate subsequence extraction theorem is claimed."
+      note: "For L > 0, a zero liminf of N times the performance forces an infinite limsup because the finite branch gives a positive liminf. No separate subsequence extraction theorem is claimed."
     - source: "arXiv:2609.05710v1, Section 2 and Appendix A, Lemma 1 (plateau), also rescaled by N in Section 3"
       lean: "AccelerationGradientNorm.plateau"
       module: "Solution"
