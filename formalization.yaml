@@ -93,11 +93,11 @@ fidelity:
     counts steps at distance at least ε from two for each ε > 0.
     The periodic example describes momentum resets by a two-step cycle of coefficient updates.
     Embedding uses a strictly increasing placement of finite rows beginning at index zero.
-    The logarithmic example asserts existence of a single table with unchanged
+    For both the logarithmic weight and the general weights in Theorem 6,
+    the spike results assert existence of a single table for each weight with unchanged
     record at each good horizon and performance at least 1/2 at every 2^k,
-    including k = 0. Its statement leaves the block construction unspecified.
-    The logarithm and n−1 on the
-    good set use n > 0. GD steps are indexed from zero. Heavy Ball is expressed
+    including k = 0. Neither statement identifies the table with the paper’s OGM-G construction.
+    On the good set, n > 0 justifies the logarithm and n−1. GD steps are indexed from zero. Heavy Ball is expressed
     by its coefficient recurrence for all sufficiently late rows, with no
     restrictions on the finite initialization. The small-record condition uses
     all strict eventual upper bounds to express limsup at most two.
@@ -133,7 +133,7 @@ fidelity:
 review:
   status: "self-assessed"
   reviewers: []
-  notes: "Drafted by GPT-6.3 Astra High. Independent cross-family Stage 2 audit by Claude Opus 5.5 (High requested) passed all 29 statements and the planned record. The auditor read the ten newest statements directly in source because the saved elaboration still covered 19. At 98f8477 a fresh Claude Opus 5.5 Stage 4 audit passed the 29 statements with the updated elaboration and failed the record. The logarithmic example and Heavy Ball helper descriptions have been revised to distinguish the stated conclusions from proof steps. For the expanded scope an independent cross-family Stage 2 audit by Claude Opus 5.5 (High requested) passed all 19 statements and failed the record on the missing limsup hypothesis in a convergence note. A fresh Claude Opus 5.5 record-only audit then failed the record because the dyadic rate alone does not specify an OGM-G concatenation. A further Claude Opus 5.5 record audit failed on attribution of two supporting rates. After both supporting papers were supplied, a fresh Claude Opus 5.5 audit passed the expanded record. At b5490c0 a fresh independent Stage 4 record-only audit by Claude Opus 5.5 passed the completed 19-theorem record with no blocking issues. The following audit history concerns only the original five theorems. Independent cross-family Stage 2 audit by Claude Opus 5.5 High passed the statements and failed the record on the zero-liminf implication. A fresh Claude Opus 5.5 record-only recheck passed after the coverage correction. Two Stage 4 record audits flagged missing conditions in helper comments. The comments now specify the nonnegative record cap and the strictly positive harmonic decrement. A third Stage 4 record audit prompted explicit coverage of the private Huber derivative and clarification of L > 0 in the statement documentation. In the fourth Stage 4 audit, Claude Opus 5.5 High independently passed both the revised statements and the completed record. No peer review."
+  notes: "Drafted by GPT-6.3 Astra High. Independent cross-family Stage 2 audit by Claude Opus 5.5 (High requested) passed all 29 statements and the planned record. The auditor read the ten newest statements directly in source because the saved elaboration still covered 19. At 98f8477 a fresh Claude Opus 5.5 Stage 4 audit passed the 29 statements with the updated elaboration and failed the record. The logarithmic example and Heavy Ball helper descriptions have been revised to distinguish the stated conclusions from proof steps. The fresh Claude Opus 5.5 Stage 4 record-only review at 1cf5650 failed on two coverage labels. Both spike rows now mark the OGM-G construction as partial. For the expanded scope an independent cross-family Stage 2 audit by Claude Opus 5.5 (High requested) passed all 19 statements and failed the record on the missing limsup hypothesis in a convergence note. A fresh Claude Opus 5.5 record-only audit then failed the record because the dyadic rate alone does not specify an OGM-G concatenation. A further Claude Opus 5.5 record audit failed on attribution of two supporting rates. After both supporting papers were supplied, a fresh Claude Opus 5.5 audit passed the expanded record. At b5490c0 a fresh independent Stage 4 record-only audit by Claude Opus 5.5 passed the completed 19-theorem record with no blocking issues. The following audit history concerns only the original five theorems. Independent cross-family Stage 2 audit by Claude Opus 5.5 High passed the statements and failed the record on the zero-liminf implication. A fresh Claude Opus 5.5 record-only recheck passed after the coverage correction. Two Stage 4 record audits flagged missing conditions in helper comments. The comments now specify the nonnegative record cap and the strictly positive harmonic decrement. A third Stage 4 record audit prompted explicit coverage of the private Huber derivative and clarification of L > 0 in the statement documentation. In the fourth Stage 4 audit, Claude Opus 5.5 High independently passed both the revised statements and the completed record. No peer review."
 alignment:
   namespace: "AccelerationGradientNorm"
   statements:
@@ -146,7 +146,7 @@ alignment:
       lean: "AccelerationGradientNorm.rgp_attainment"
       module: "Solution"
       status: "proved"
-      note: "For L > 0 the full scaled sequence for the RGP table tends to 1/2, including on the real line. Together with rgp_exact this gives N(2 − h_{N−1}) → 1/2."
+      note: "For L > 0 the full scaled sequence for the RGP table tends to 1/2, including on the real line. The separate theorem rgp_identities states N(2 − h_{N−1}) → 1/2 directly."
     - source: "arXiv:2609.05710v1, Introduction, infimum of liminfs equals zero"
       lean: "AccelerationGradientNorm.sparse_acceleration"
       module: "Solution"
@@ -231,7 +231,7 @@ alignment:
       lean: "AccelerationGradientNorm.rgp_exact, AccelerationGradientNorm.rgp_quadratic"
       module: "Solution"
       status: "proved"
-      note: "For L > 0 the RGP performance at each N ≥ 1 equals 2 − h_{N−1} for both dimension choices. The quadratic Lx²/2 started at 1 attains this value at every such horizon."
+      note: "For L > 0 and objectives with a minimizer, the RGP performance at each N ≥ 1 equals 2 − h_{N−1} for both dimension choices. The quadratic Lx²/2 started at 1 attains this value at every such horizon."
     - source: "arXiv:2609.05710v1, Section 4, dyadic concatenation and sparse accelerated endpoints"
       lean: "AccelerationGradientNorm.sparse_acceleration"
       module: "Solution"
@@ -245,8 +245,8 @@ alignment:
     - source: "arXiv:2609.05710v1, Section 4 and Appendix E, logarithmic example, record stalling and explicit spikes"
       lean: "AccelerationGradientNorm.logarithmic_restarts"
       module: "Solution"
-      status: "proved"
-      note: "For L > 0 one table has performance at most (1+log n)/n² with stationary record on a density-one set of positive horizons. Scaled performance tends to zero there and to infinity along 2^k, where performance is at least 1/2 for every natural k. No identification with OGM-G is claimed."
+      status: "partial"
+      note: "For L > 0 there exists one table with performance at most (1+log n)/n² and unchanged record on a density-one set of positive horizons. Scaled performance tends to zero there and to infinity along the powers of two, where performance is at least 1/2. The theorem does not identify this table with the paper’s OGM-G block construction."
     - source: "arXiv:2609.05710v1, Abstract, Introduction, Table 1, Section 4 and Appendix E, Proposition 7"
       lean: "AccelerationGradientNorm.best_so_far"
       module: "Solution"
@@ -281,7 +281,7 @@ alignment:
       lean: "AccelerationGradientNorm.root_comparison"
       module: "AccelerationGradientNorm.Lemmas.Rigidity"
       status: "partial"
-      note: "For γ > 1/2 the reciprocal fixed point is below 1/2. The development does not formalize logical incomparability."
+      note: "For γ > 1/2 the reciprocal fixed point is below 1/2. For L > 0 and scaled limsup 1/2, optimal_convergence separately gives convergence to 1/2. The development does not formalize logical incomparability."
     - source: "arXiv:2609.05710v1, Section 3 and Appendix B, periodic restarts need not preserve regular growth"
       lean: "AccelerationGradientNorm.pairTable, AccelerationGradientNorm.periodic_restart"
       module: "AccelerationGradientNorm.Lemmas.Restart"
@@ -336,7 +336,7 @@ alignment:
       lean: "AccelerationGradientNorm.sparse_acceleration"
       module: "Solution"
       status: "proved"
-      note: "For L > 0 one table achieves performance at most 16/(n+3)² at every horizon n = 2^(j+1) − 1."
+      note: "For L > 0 one table achieves performance at most 16/(n+3)² at every horizon n = 2^(j+1) − 1. The existence claim leaves the finite method unspecified."
     - source: "arXiv:2609.05710v1, Appendix E, Theorem 11 (i), (ii) and (iii)"
       lean: "AccelerationGradientNorm.transfer_best, AccelerationGradientNorm.transfer_fixed, AccelerationGradientNorm.transfer_one"
       module: "Solution"
@@ -360,8 +360,8 @@ alignment:
     - source: "arXiv:2609.05710v1, Appendix E, restart spikes for general admissible weights"
       lean: "AccelerationGradientNorm.density_spikes"
       module: "AccelerationGradientNorm.Lemmas.Restart"
-      status: "proved"
-      note: "For L > 0 and nondecreasing ω ≥ 1 tending to infinity, the density-one rate holds with unchanged record on the good set. The same table has performance at least 1/2 at every n = 2^k. Scaled performance tends to infinity along those horizons. No specific finite method is required."
+      status: "partial"
+      note: "For L > 0 and nondecreasing ω ≥ 1 tending to infinity, there exists a table with performance at most ω(n)/n² and unchanged record on a density-one set of positive horizons. Its performance is at least 1/2 at every 2^k and scaled performance tends to infinity along those horizons. This supporting theorem is outside the compared targets and does not identify the table with the paper’s OGM-G blocks."
     - source: "arXiv:2609.05710v1, Appendix E, sharp one-step bound"
       lean: "AccelerationGradientNorm.one_step"
       module: "Solution"
