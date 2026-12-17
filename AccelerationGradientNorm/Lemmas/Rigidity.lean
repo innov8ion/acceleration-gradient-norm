@@ -56,6 +56,42 @@ private lemma root_half : root (1/2) = 2 := by
   rw [show (1/2 : ℝ)^2 + 4*(1/2) = (3/2)^2 by norm_num, Real.sqrt_sq (by norm_num)]
   norm_num
 
+/-- Appendix C, dependence of the fixed point on the nonnegative limsup. -/
+theorem root_comparison :
+    Continuous root ∧ StrictMonoOn root (Set.Ici 0) ∧
+    (∀ γ : ℝ, 0 < γ → γ < 1/2 → root γ < 1/γ) ∧
+    (∀ γ : ℝ, 1/2 < γ → 1 / root γ < 1/2) := by
+  have hm : StrictMonoOn root (Set.Ici 0) := by
+    intro x hx y _ hxy
+    change 0 ≤ x at hx
+    have ht : Real.sqrt (x^2 + 4*x) ≤ Real.sqrt (y^2 + 4*y) :=
+      Real.sqrt_le_sqrt (by nlinarith)
+    unfold root
+    linarith
+  refine ⟨by unfold root; fun_prop,hm,?_,?_⟩
+  · intro γ hγ h
+    have h1 := hm (Set.mem_Ici.mpr hγ.le) (Set.mem_Ici.mpr (by norm_num)) h
+    rw [root_half] at h1
+    exact h1.trans ((lt_div_iff₀ hγ).mpr (by linarith))
+  · intro γ h
+    have h1 := hm (Set.mem_Ici.mpr (by norm_num)) (Set.mem_Ici.mpr (by linarith)) h
+    rw [root_half] at h1
+    exact one_div_lt_one_div_of_lt (by norm_num) h1
+
+/-- Theorem 4 deduced directly from Corollary 5. -/
+theorem lower_from_tradeoff (β : ℕ → ℕ → ℝ) (L : ℝ) (hL : 0 < L) (b : Bool) :
+    ENNReal.ofReal (1/2) ≤ limsup (scaled β L b) atTop := by
+  rcases tradeoff_bound β L hL b with h | ⟨γ,hγ,he,_,hl⟩
+  · rw [h]; exact le_top
+  rw [he]
+  apply ENNReal.ofReal_le_ofReal
+  by_contra! h
+  have ht := root_comparison.2.1 (Set.mem_Ici.mpr hγ) (Set.mem_Ici.mpr (by norm_num)) h
+  rw [root_half] at ht
+  have hu := (le_trans hl liminf_le_limsup).trans he.le
+  exact ((one_div_lt_one_div_of_lt (root_pos hγ) ht).trans_le
+    ((ENNReal.ofReal_le_ofReal_iff hγ).mp hu)).not_ge h.le
+
 /-- The equality case of Corollary 5. -/
 theorem optimal_convergence_bound (β : ℕ → ℕ → ℝ) (L : ℝ) (hL : 0 < L) (b : Bool)
     (h : limsup (scaled β L b) atTop = ENNReal.ofReal (1/2)) :
