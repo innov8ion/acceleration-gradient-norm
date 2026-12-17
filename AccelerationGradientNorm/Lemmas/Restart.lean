@@ -10,7 +10,7 @@ open Filter
 open scoped ENNReal Topology
 namespace AccelerationGradientNorm
 
-/-- Theorem 6 for L > 0 with a spike at every dyadic restart for each admissible weight. -/
+/-- Theorem 6 for L > 0 with performance at least 1/2 at every 2^k for each admissible weight. -/
 theorem density_spikes (L : ℝ) (hL : 0 < L) (ω : ℕ → ℝ) (hm : Monotone ω)
     (hw : ∀ n, 1 ≤ ω n) (ht : Tendsto ω atTop atTop) :
     ∃ (β : ℕ → ℕ → ℝ) (S : Set ℕ), lowerDensity S = 1 ∧

@@ -84,7 +84,7 @@ private lemma sum_padded (f : ℕ → ℝ) (c : ℝ) {n m : ℕ} (hn : n ≤ m) 
     omega
   rw [← Finset.sum_filter, he, Finset.mul_sum]
 
-/-- On a tail satisfying the affine recurrence with |μ| < 1, the increment error decays geometrically. -/
+/-- If d satisfies the affine recurrence eventually and |μ| < 1, then d converges to α/(1−μ). -/
 private lemma heavy_ball_increment (d : ℕ → ℝ) (α μ : ℝ) (hm : |μ| < 1)
     (hd : ∀ᶠ n in atTop, d (n+1) = μ * d n + α) :
     Tendsto d atTop (𝓝 (α/(1-μ))) := by

@@ -48,12 +48,16 @@ Proposition 7 gives a different guarantee. There is a table with a predetermined
 selector $p(N)\le N$ for which
 $\mathcal G_N^{\mathrm{best}}\le\mathcal G_{p(N)}\le64/(N+1)^2$ for every $N\ge1$.
 
-**What happens at a restart?** For $L>0$ one table satisfies
-$\mathcal G_n\le(1+\log n)/n^2$ on a density-one set of positive horizons.
-The scaled performance tends to zero there. Each retained horizon copies a
-previous endpoint, so the record stays flat. At every $n=2^k$, however, that
-same table starts a fresh block and $\mathcal G_n\ge 1/2$. Along these restarts
-the scaled performance tends to infinity.
+**Where do the large values occur?** For $L>0$, `logarithmic_restarts` gives one
+table and a density-one set of positive horizons. At every $n$ in that set,
+$\mathcal G_n\le(1+\log n)/n^2$ and $B_n=B_{n-1}$. The scaled performance
+$n\mathcal G_n$ tends to zero on the set. For the same table,
+$\mathcal G_{2^k}\ge 1/2$ for every $k\ge 0$, so the scaled performance
+tends to infinity along the powers of two.
+
+The [proof](AccelerationGradientNorm/Lemmas/Restart.lean) builds this example
+by starting a fresh block at each power of two and repeating its endpoint row
+at the retained horizons. The theorem leaves the choice of table open.
 
 ## Reading the Lean code
 
@@ -138,13 +142,13 @@ The 29 names in [comparator.json](comparator.json) are the compared targets. Oth
 | arXiv:2609.05710v1, Section 4 and Appendix E, dyadic row embedding and endpoint reuse | `AccelerationGradientNorm.epoch_realization`<br>`AccelerationGradientNorm.embed_epochs`<br>`AccelerationGradientNorm.embed_restarts` | proved | For L,C,p > 0 under the finite endpoint premise and lengths between one and the epoch length, dyadic blocks transfer the endpoint bounds. The private realization lemma recovers the local ratio. Later copies have unchanged record. The restart performance dominates that of a one-step table. |
 | arXiv:2609.05710v1, Appendix E, arbitrary placements and repeated endpoint | `AccelerationGradientNorm.trajectory_exists`<br>`AccelerationGradientNorm.placedRow`<br>`AccelerationGradientNorm.placement_sum`<br>`AccelerationGradientNorm.place_run` | proved | Keep the starting point at index zero and later local rows at strictly increasing horizons. For trajectories starting together under the same gradient map and L > 0, the copied rows reproduce the whole finite run. A later copy of the endpoint row reproduces its position. |
 | arXiv:2609.05710v1, Appendix E, accelerated subsequence | `AccelerationGradientNorm.sparse_acceleration` | proved | For L > 0 one table achieves performance at most 16/(n+3)² at every horizon n = 2^(j+1) − 1. |
-| arXiv:2609.05710v1, Appendix E, Theorem 11 (i), (ii) and (iii) | `AccelerationGradientNorm.transfer_best`<br>`AccelerationGradientNorm.transfer_fixed`<br>`AccelerationGradientNorm.transfer_one` | proved | For L, C and p positive, the finite endpoint premise is exactly the assumption of Theorem 11. Part (i) also supplies a selector fixed in advance. |
+| arXiv:2609.05710v1, Appendix E, Theorem 11 (i), (ii) and (iii) | `AccelerationGradientNorm.transfer_best`<br>`AccelerationGradientNorm.transfer_fixed`<br>`AccelerationGradientNorm.transfer_one` | proved | Assume L,C,p > 0 and a finite endpoint bound C/(m+1)^p for each m ≥ 1. Part (i) gives a predetermined selector with bound C·4^p/(n+1)^p for n ≥ 1. For 0 < r < 1, part (ii) bounds the limsup of n^p times performance on a set of lower density r by C·2^p·((1+r)/(1−r))^p. For nondecreasing ω ≥ 1 tending to infinity, part (iii) gives performance at most ω(n)/n^p on a density-one set of positive horizons. |
 | arXiv:2609.05710v1, Appendix E, finite endpoint existence implied by Kim and Fessler 2021, Theorem 6.1 (arXiv:1803.06600v4) | `AccelerationGradientNorm.finite_acceleration` | proved | For L > 0 and each positive m, some table has normalized performance at most 4/(m+1)² at m. This is the existence consequence only. Neither the OGM-G coefficients nor the sharper θ₀ bound are asserted. |
 | arXiv:2609.05710v1, Appendix E, application to OGM-G | `AccelerationGradientNorm.density_one`<br>`AccelerationGradientNorm.best_so_far`<br>`AccelerationGradientNorm.finite_acceleration` | partial | For L > 0 the density-one and best-so-far results use a finite endpoint construction. The statement does not identify the finite method as OGM-G. |
 | arXiv:2609.05710v1, Appendix E, fixed-density specialization | `AccelerationGradientNorm.fixed_acceleration` | proved | For L > 0 and 0 < r < 1 the supporting theorem specializes Theorem 11(ii) to C = 4 and p = 2. The scaled limsup on the set of lower density r is bounded by 16 times ((1+r)/(1−r))², with scaling n². |
-| arXiv:2609.05710v1, Appendix E, restart spikes for general admissible weights | `AccelerationGradientNorm.density_spikes` | proved | For L > 0 and nondecreasing ω ≥ 1 tending to infinity, the density-one rate holds with unchanged record on the good set. The same table has performance at least 1/2 at every dyadic restart, where scaled performance tends to infinity. |
+| arXiv:2609.05710v1, Appendix E, restart spikes for general admissible weights | `AccelerationGradientNorm.density_spikes` | proved | For L > 0 and nondecreasing ω ≥ 1 tending to infinity, the density-one rate holds with unchanged record on the good set. The same table has performance at least 1/2 at every n = 2^k. Scaled performance tends to infinity along those horizons. No specific finite method is required. |
 | arXiv:2609.05710v1, Appendix E, sharp one-step bound | `AccelerationGradientNorm.one_step` | proved | For L > 0 every one-step table has performance at least 1/2 and the first RGP step attains equality, also on the real line alone. |
-| arXiv:2609.05710v1, Appendix E, block displacement | `AccelerationGradientNorm.displacement` | proved | For L, C, p > 0 and m ≥ 1 a bound C/(m+1)^p on performance forces record at least (m+1)^p/C − 1/2. |
+| arXiv:2609.05710v1, Appendix E, block displacement | `AccelerationGradientNorm.displacement` | proved | For L, C, p > 0 and m ≥ 1 a bound C/(m+1)^p on performance forces record at least (m+1)^p/C − 1/2. For C = 4 and p = 2 this gives (m+1)²/4 − 1/2. |
 | arXiv:2609.05710v1, Appendix E, within-epoch reproduction fraction | `AccelerationGradientNorm.reproduced_fraction` | proved | For 0 < r < 1 the fraction of slots after the prescribed endpoint in a dyadic epoch tends to 2r/(1+r). The fraction counts the epoch length minus the rounded block length, divided by the epoch length. |
 | arXiv:2609.05710v1, Appendix D.1, recurrence for successive step gaps | `AccelerationGradientNorm.step_data` | proved | The supporting theorem gives the multiplier identity in product form, avoiding division by the squared multiplier. |
 <!-- results-table:end -->
