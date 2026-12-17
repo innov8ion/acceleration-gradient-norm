@@ -8,6 +8,8 @@ project:
     The limsup of N times the worst-case squared gradient norm normalized by smoothness
     and initial objective gap is at least 1/2, even on the real line.
     Any finite limsup forces a strictly positive liminf with an explicit lower bound.
+    The RGP schedule attains 1/2. Other tables achieve near-quadratic rates on a
+    density-one set of horizons or a uniform quadratic best-so-far rate.
   authors: ["David I. Goldstick"]
   responsible_maintainers: ["David I. Goldstick"]
   license: "Apache-2.0"
@@ -48,16 +50,18 @@ sources:
 related_formalizations: []
 status:
   scope: >-
-    The completed core consists of Lemmas 1 and 2, Theorem 4 and Corollary 5
-    for L > 0 and Lemma 8 under its monotonicity, nonnegativity and eventual
-    increment hypotheses. The expansion targets Proposition 3 under regular
-    growth, convergence and Corollary 10 at the optimal limsup, exact RGP
-    performance with a common quadratic witness, the two infima, sparse
-    acceleration, Theorem 6 and Proposition 7, all for L > 0.
-    Theorem 11 retains its own finite-horizon premise for general positive C and p.
-    For the applications the project targets a direct proof of that premise at
-    C = 4 and p = 2 (the existence consequence of Kim and Fessler, Theorem 6.1)
-    and of the RGP upper bound (Rotaru, Glineur and Patrinos, Corollary 2.19).
+    For L > 0 the development proves Lemmas 1 and 2, Proposition 3 under regular
+    growth, Theorem 4, Corollary 5, Theorem 6 for each nondecreasing weight at
+    least one tending to infinity, Proposition 7, and Corollary 10 and convergence
+    of scaled performance when its limsup is 1/2. It proves the exact RGP rate
+    with one common quadratic witness, both infima and the sparse counterexample.
+    Lemma 8 assumes a nonnegative nondecreasing sequence, γ > 0 and the eventual
+    increment bound. All three parts of Theorem 11 assume L, C and p positive
+    and the paper's finite-horizon premise, with the stated density or weight
+    hypotheses where applicable.
+    The project proves this premise directly at C = 4 and p = 2
+    (the existence consequence of Kim and Fessler, Theorem 6.1)
+    and proves the RGP upper bound (Rotaru, Glineur and Patrinos, Corollary 2.19).
     No external rate theorem is assumed. The table tracks the main paper
     and just these two supporting bounds from the other works. The sanity checks
     exhibit admissible trajectories with zero coefficients and a quadratic
@@ -78,7 +82,7 @@ automation:
         hardware: "Apple silicon Mac and 56-vCPU Linux build VM"
       prompting_notes: "The owner selected the paper and approved scope and metadata."
   spend_usd: "not tracked"
-  notes: "AI-assisted formalization under human direction. Two Astra High proof helpers handled the Huber construction and scalar growth. The main session proved the limiting inequalities and checked the integrated development."
+  notes: "AI-assisted formalization under human direction. Astra High helpers proved the Huber bounds, scalar growth, rigidity, dyadic embedding and density estimates. The main session developed the other proofs and checked the integrated development."
 fidelity:
   divergences: >-
     The performance bounds explicitly require L > 0, as the paper uses 1/L.
@@ -100,7 +104,7 @@ fidelity:
     The common denominator is positive. The density count shifts indices by one
     to count horizons 1 through M. The density-one sets contain only positive horizons. Zero-index averages do not affect any limit.
     The extended weight at zero may be set to 1, and the selector is defined at
-    zero as well. The finite endpoint target is existential and does not assert
+    zero as well. The finite endpoint theorem is existential and does not assert
     identity with OGM-G. Kim and Fessler bound the squared gradient by
     2L²R²/(m+1)² for initial gap at most LR²/2. Taking R² equal to twice the
     positive gap divided by L yields the normalized rate in Appendix E.
@@ -126,12 +130,12 @@ alignment:
       lean: "AccelerationGradientNorm.rgp_attainment"
       module: "Solution"
       status: "proved"
-      note: "For L > 0 the full scaled sequence for the RGP table tends to 1/2, including on the real line."
+      note: "For L > 0 the full scaled sequence for the RGP table tends to 1/2, including on the real line. Together with the exact rate this gives N(2 − h_{N−1}) → 1/2."
     - source: "arXiv:2609.05710v1, Introduction, infimum of liminfs equals zero"
       lean: "AccelerationGradientNorm.sparse_acceleration"
       module: "Solution"
       status: "proved"
-      note: "For L > 0 a single table realizes zero liminf of N times the performance."
+      note: "For L > 0 the infimum of scaled liminfs is zero, realized by a single table."
     - source: "arXiv:2609.05710v1, Abstract, Introduction and Section 4, disproof of the pointwise conjecture"
       lean: "AccelerationGradientNorm.sparse_acceleration"
       module: "Solution"
@@ -187,7 +191,12 @@ alignment:
       module: "Solution"
       status: "proved"
       note: "For L > 0, if the limsup of N times the performance equals 1/2, the full scaled sequence converges to 1/2. This also holds on the real line alone."
-    - source: "arXiv:2609.05710v1, Appendix C and Section 3, recovery of Theorem 4 from Corollary 5, the root at 1/2, monotonicity of the root and comparison with 1/γ for 0 < γ < 1/2"
+    - source: "arXiv:2609.05710v1, Section 3 and Appendix C, value of the fixed point at 1/2"
+      lean: "AccelerationGradientNorm.root_half"
+      module: "AccelerationGradientNorm.Lemmas.Rigidity"
+      status: "proved"
+      note: "The private supporting lemma root_half gives a_{1/2} = 2. It is outside the compared theorems."
+    - source: "arXiv:2609.05710v1, Appendix C and Section 3, recovery of Theorem 4 from Corollary 5, monotonicity of the root and comparison with 1/γ for 0 < γ < 1/2"
       lean: "none"
       module: "none"
       status: "not formalized"
@@ -207,7 +216,7 @@ alignment:
       module: "Solution"
       status: "proved"
       note: "For L > 0 and any nondecreasing weight ω ≥ 1 tending to infinity, a single table achieves the bound ω(n)/n² at every horizon in a set of lower density one."
-    - source: "arXiv:2609.05710v1, Section 4, logarithmic example, explicit restart spikes, stalling, positive-step contrast and padding recipe"
+    - source: "arXiv:2609.05710v1, Section 4, logarithmic example, explicit restart spikes, record stalling and positive-step contrast"
       lean: "none"
       module: "none"
       status: "not formalized"
@@ -217,6 +226,11 @@ alignment:
       module: "Solution"
       status: "proved"
       note: "For L > 0 there exist a table and a predetermined selector with sel n ≤ n. At every n ≥ 1 the best performance is at most the selected performance, which is at most 64/(n+1)²."
+    - source: "arXiv:2609.05710v1, Section 4 and Appendix E, comparison of best and selected performance"
+      lean: "AccelerationGradientNorm.best_le_selected"
+      module: "AccelerationGradientNorm.Lemmas.Embedding"
+      status: "proved"
+      note: "For L > 0 and any j ≤ N the best performance through N is at most performance at j. This supporting theorem is outside the compared theorems."
     - source: "arXiv:2609.05710v1, Section 4, possible improvement of 64"
       lean: "none"
       module: "none"
@@ -242,11 +256,11 @@ alignment:
       module: "Solution"
       status: "proved"
       note: "For L > 0 the scaled performance of the RGP table tends to 1/2. Sharpness for larger limsups is open in the source."
-    - source: "arXiv:2609.05710v1, Appendix D.1, stepsize recurrence, telescope and limit of the stepsizes"
+    - source: "arXiv:2609.05710v1, Appendix D.1, stepsize bounds, telescope and limit of the stepsizes"
       lean: "AccelerationGradientNorm.rgp_steps"
       module: "Solution"
       status: "proved"
-      note: "The recursive definition starts with the paper’s h_{-1} at index zero."
+      note: "Index zero represents h_{−1}. The subsequent steps lie strictly between one and two and tend to two."
     - source: "arXiv:2609.05710v1, Appendix D.1, quadratic product calculation"
       lean: "AccelerationGradientNorm.rgp_quadratic"
       module: "Solution"
@@ -262,11 +276,16 @@ alignment:
       module: "none"
       status: "not formalized"
       note: "No separate positive-step specialization."
-    - source: "arXiv:2609.05710v1, Appendix E, row embedding, endpoint reproduction and accelerated subsequence"
+    - source: "arXiv:2609.05710v1, Section 4 and Appendix E, dyadic row embedding and endpoint reuse"
+      lean: "AccelerationGradientNorm.epoch_realization, AccelerationGradientNorm.embed_epochs"
+      module: "AccelerationGradientNorm.Lemmas.Embedding"
+      status: "partial"
+      note: "The private epoch_realization and supporting theorem embed_epochs are outside the compared theorems. They transfer endpoint ratios and bounds in dyadic epochs with block length between 1 and the epoch length, including repeated rows. They do not state a general trajectory embedding at arbitrary locations or identify the blocks as OGM-G."
+    - source: "arXiv:2609.05710v1, Appendix E, arbitrary placements and accelerated subsequence"
       lean: "AccelerationGradientNorm.sparse_acceleration"
       module: "Solution"
       status: "partial"
-      note: "For L > 0 a single table achieves performance at most 16/(n+3)² at all n = 2^(j+1) − 1. The statement does not give the general embedding or reproduction identities."
+      note: "For L > 0 a single table achieves performance at most 16/(n+3)² at all n = 2^(j+1) − 1. The statement omits the general embedding at arbitrary future positions."
     - source: "arXiv:2609.05710v1, Appendix E, Theorem 11 (i), (ii) and (iii)"
       lean: "AccelerationGradientNorm.transfer_best, AccelerationGradientNorm.transfer_fixed, AccelerationGradientNorm.transfer_one"
       module: "Solution"
@@ -287,4 +306,4 @@ alignment:
       module: "none"
       status: "not formalized"
       note: "Further block estimates outside the transfer statements."
-acknowledgements: "The mathematics is due to Pierre Vernimmen and François Glineur. This project uses Lean, Mathlib and the TheoremRadar Palomar template."
+acknowledgements: "The main results are due to Pierre Vernimmen and François Glineur. The two supporting rates are credited in the source list. This project uses Lean, Mathlib and the TheoremRadar Palomar template."
