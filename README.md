@@ -1,11 +1,11 @@
 # Anytime last-iterate lower bounds for gradient-norm minimization
 
-Lean 4 formalization in progress by David I. Goldstick, based on Pierre Vernimmen and François Glineur,
+Lean 4 formalization by David I. Goldstick, based on Pierre Vernimmen and François Glineur,
 [Can Acceleration in Gradient-Norm Minimization Be Anytime? Sharp Last-Iterate Limits in Smooth Convex Optimization](https://arxiv.org/abs/2609.05710v1).
 
 ## The question
 
-A method starts at $x_0$ and computes each new point from previously observed gradients.
+Fix $L>0$. A method starts at $x_0$ and computes each new point from previously observed gradients.
 All coefficients are fixed in advance, with no knowledge of the stopping horizon.
 
 $$
@@ -38,20 +38,53 @@ density-one constructions and best-so-far guarantees are outside this project.
 
 ## Reading the Lean code
 
-[Challenge.lean](Challenge.lean) states the five targets with deliberate proof placeholders.
-[Solution.lean](Solution.lean) connects them to the library. See
+[Challenge.lean](Challenge.lean) states the five results with deliberate proof placeholders.
+[Solution.lean](Solution.lean) proves them using the library. See
 [formalization.yaml](formalization.yaml) for coverage by source result.
 
 | File | Argument |
 | --- | --- |
 | [Defs](AccelerationGradientNorm/Defs.lean) | Realized ratios, worst-case performance, records and the fixed point |
 | [Basic](AccelerationGradientNorm/Basic.lean) | A quadratic example with a positive initial gap |
-| [Huber](AccelerationGradientNorm/Lemmas/Huber.lean) | Lemmas 1 and 2. A flat gradient penalizes slow progress, and crossing the threshold penalizes a large step. |
+| [Huber](AccelerationGradientNorm/Lemmas/Huber.lean) | Lemmas 1 and 2. The plateau bounds performance when row sums grow slowly. The crossing bound controls large jumps in the record row sum. |
 | [Growth](AccelerationGradientNorm/Lemmas/Growth.lean) | Lemma 8. An eventual cap on record increments bounds the asymptotic record slope. |
 | [Limits](AccelerationGradientNorm/Lemmas/Limits.lean) | Theorem 4 and Corollary 5 |
 
 The boolean argument selects all dimensions with `false` and the real line alone with `true`.
 Extended nonnegative reals allow an infinite limsup.
+
+## Coverage
+
+<!-- results-table:begin -->
+| In the paper | Lean declaration | Status | Note |
+|---|---|---|---|
+| arXiv:2609.05710v1, Abstract, Introduction and Table 1, infimum of limsups equals 1/2 | `AccelerationGradientNorm.anytime` | partial | Only the universal lower bound. The matching construction is omitted. |
+| arXiv:2609.05710v1, Abstract, Introduction, Section 3 and Appendix D.1, attainment by RGP | none | not formalized | Requires the external upper bound of Rotaru et al. |
+| arXiv:2609.05710v1, Introduction, infimum of liminfs equals zero | none | not formalized | Depends on the accelerated construction. |
+| arXiv:2609.05710v1, Abstract, Introduction and Section 4, disproof of the pointwise conjecture | none | not formalized | The sparse and density-one counterexamples are outside scope. |
+| arXiv:2609.05710v1, Abstract, Introduction, Sections 3 and 4, Appendix C, fast subsequence (zero liminf) forces infinite limsup | `AccelerationGradientNorm.tradeoff` | proved | If the liminf of N times the performance is zero, its limsup is infinite because the finite branch forces a positive liminf. No separate subsequence extraction theorem is claimed. |
+| arXiv:2609.05710v1, Section 2 and Appendix A, Lemma 1 (plateau), also rescaled by N in Section 3 | `AccelerationGradientNorm.plateau` | proved | Both dimension choices at every positive horizon. The Huber construction verifies convexity, smoothness and the plateau trajectory inside the proof. |
+| arXiv:2609.05710v1, Section 2 and Appendix A, Lemma 2 (threshold crossing) | `AccelerationGradientNorm.crossing` | proved | The new record is indexed by n+1. |
+| arXiv:2609.05710v1, Section 2, GD row sums, positive steps and the Huber bounds for GD | none | not formalized | No separate GD specialization. |
+| arXiv:2609.05710v1, Section 3, Table 1 and Appendix B, Proposition 3 (regular growth), maximum bound with equality at two, divergence at zero slope, GD, Heavy Ball and restart examples | none | not formalized | Separate liminf bound requiring record regularity. |
+| arXiv:2609.05710v1, Abstract, Introduction, Table 1, Sections 3 and 4 and Appendix C, Theorem 4 | `AccelerationGradientNorm.anytime` | proved | The limsup lower bound includes the real line alone. |
+| arXiv:2609.05710v1, Abstract, Introduction, Table 1, Section 3 and Appendix C, Corollary 5 | `AccelerationGradientNorm.tradeoff` | proved | Includes strict positivity and the explicit reciprocal bound for finite limsup. The proof uses continuity of the root. |
+| arXiv:2609.05710v1, Section 3 and Appendix C, optimal limsup forces convergence, recovery of Theorem 4 from the corollary, monotonicity of the root | none | not formalized | These observations are not separate targets. |
+| arXiv:2609.05710v1, Section 3 and Appendix D.1, exact RGP rate and common worst-case quadratic | none | not formalized | No matching upper bound or witness for equality. |
+| arXiv:2609.05710v1, Section 4, dyadic concatenation and sparse accelerated endpoints | none | not formalized | No finite-horizon algorithm is embedded. |
+| arXiv:2609.05710v1, Abstract, Introduction, Table 1, Section 4 and Appendix E, Theorem 6 and padded density-one construction | none | not formalized | Accelerated last iterates on a density-one set are outside scope. |
+| arXiv:2609.05710v1, Section 4, logarithmic example, restart spikes, stalling, positive-step contrast and endpoint reuse | none | not formalized | No restart analysis. |
+| arXiv:2609.05710v1, Abstract, Introduction, Table 1, Section 4 and Appendix E, Proposition 7 and geometric best-so-far selector and possible improvement of 64 | none | not formalized | Only last-iterate performance is modeled. |
+| arXiv:2609.05710v1, Appendix B, GD and Heavy Ball examples, RGP limit and sharpness of Proposition 3, weaker sufficient condition, comparison of bounds and periodic restarts | none | not formalized | Regular record growth and related comparisons are outside scope. |
+| arXiv:2609.05710v1, Appendix C, Lemma 8 (scalar growth) | `AccelerationGradientNorm.scalar_growth` | proved | Eventual bounds for all strict majorants express the limsup bound. |
+| arXiv:2609.05710v1, Appendix C, Remark 9 (attainment at 1/2) | none | not formalized | The sharpness question beyond 1/2 remains open in the source. |
+| arXiv:2609.05710v1, Appendix D.1, stepsize recurrence, telescope, asymptotics and quadratic product | none | not formalized | Part of the omitted attainment argument. |
+| arXiv:2609.05710v1, Section 3 and Appendix D.2, Corollary 10 | none | not formalized | Record-growth rigidity is outside scope. |
+| arXiv:2609.05710v1, Appendix D.2, concentration of positive GD steps near two | none | not formalized | Consequence of omitted rigidity. |
+| arXiv:2609.05710v1, Appendix E, row embedding, endpoint reproduction and accelerated subsequence | none | not formalized | No block constructions. |
+| arXiv:2609.05710v1, Appendix E, Theorem 11 (i), (ii) and (iii) | none | not formalized | Best-so-far, fixed-density and density-one transfers are outside scope. |
+| arXiv:2609.05710v1, Appendix E, OGM-G application, fixed-density refinement, within-epoch reproduction fraction, one-step bound, explicit spikes and block displacement | none | not formalized | No OGM-G, restart or accelerated block specializations. |
+<!-- results-table:end -->
 
 ## Local checks
 

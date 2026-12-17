@@ -1,7 +1,7 @@
 {
   "title": "Lean 4 Formalization of Anytime Last-Iterate Lower Bounds for Gradient-Norm Minimization in Smooth Convex Optimization",
   "version": "1.0.0",
-  "description": "<p>Pierre Vernimmen and François Glineur study whether smooth convex optimization methods can accelerate gradient-norm minimization at every stopping time in <em>Can Acceleration in Gradient-Norm Minimization Be Anytime? Sharp Last-Iterate Limits in Smooth Convex Optimization</em> (<a href=\"https://arxiv.org/abs/2609.05710v1\">arXiv:2609.05710v1</a>).</p><p>This Lean 4 project targets Theorem 4 and Corollary 5. For fixed horizon-independent linear-span coefficients, the limsup of the iteration count times the worst-case normalized squared gradient norm is at least 1/2. A finite limsup forces a positive liminf.</p><p>The scope excludes attainment of the bound, density-one acceleration and best-so-far guarantees.</p>",
+  "description": "<p>Pierre Vernimmen and François Glineur study whether smooth convex optimization methods can accelerate gradient-norm minimization at every stopping time in <em>Can Acceleration in Gradient-Norm Minimization Be Anytime? Sharp Last-Iterate Limits in Smooth Convex Optimization</em> (<a href=\"https://arxiv.org/abs/2609.05710v1\">arXiv:2609.05710v1</a>).</p><p>This Lean 4 project proves Theorem 4 and Corollary 5. For fixed horizon-independent linear-span coefficients, the limsup of the iteration count times the worst-case normalized squared gradient norm is at least 1/2. A finite limsup forces a positive liminf.</p><p>The scope excludes attainment of the bound, density-one acceleration and best-so-far guarantees.</p>",
   "upload_type": "software",
   "access_right": "open",
   "license": "apache-2.0",

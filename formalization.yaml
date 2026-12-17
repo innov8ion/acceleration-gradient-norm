@@ -24,12 +24,12 @@ sources:
 related_formalizations: []
 status:
   scope: >-
-    The targets are Theorem 4, Corollary 5 and Lemmas 1, 2 and 8 for the lower-bound argument.
+    The project proves Theorem 4, Corollary 5 and Lemmas 1, 2 and 8 for the lower-bound argument.
     No regularity on the coefficient table or external rate theorem is assumed.
     Excludes attainment, regular-growth refinements, rigidity, accelerated-subsequence constructions,
     best-so-far results and block transfers. The sanity check witnesses admissible inputs
     with zero coefficients and a quadratic, without claiming finite limsup for that example.
-  sorry_count: 5
+  sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
 automation:
@@ -44,7 +44,7 @@ automation:
         hardware: "Local Apple silicon Mac"
       prompting_notes: "The owner selected the paper and approved scope and metadata."
   spend_usd: "not tracked"
-  notes: "AI-assisted formalization under human direction. Alignment describes the intended submission."
+  notes: "AI-assisted formalization under human direction. Two Astra High proof helpers handled the Huber construction and scalar growth. The main session proved the limiting inequalities and checked the integrated development."
 fidelity:
   divergences: >-
     The boolean selects all dimensions (false) or the real line (true).
@@ -92,17 +92,17 @@ alignment:
       lean: "AccelerationGradientNorm.plateau"
       module: "Solution"
       status: "proved"
-      note: "Both dimension choices at every positive horizon."
+      note: "Both dimension choices at every positive horizon. The Huber construction verifies convexity, smoothness and the plateau trajectory inside the proof."
     - source: "arXiv:2609.05710v1, Section 2 and Appendix A, Lemma 2 (threshold crossing)"
       lean: "AccelerationGradientNorm.crossing"
       module: "Solution"
       status: "proved"
       note: "The new record is indexed by n+1."
-    - source: "arXiv:2609.05710v1, Section 2, Huber convexity, smoothness, plateau positions, GD row sums, positive steps and the Huber bounds for GD"
+    - source: "arXiv:2609.05710v1, Section 2, GD row sums, positive steps and the Huber bounds for GD"
       lean: "none"
       module: "none"
       status: "not formalized"
-      note: "No separate compared statements for these proof steps or GD specializations."
+      note: "No separate GD specialization."
     - source: "arXiv:2609.05710v1, Section 3, Table 1 and Appendix B, Proposition 3 (regular growth), maximum bound with equality at two, divergence at zero slope, GD, Heavy Ball and restart examples"
       lean: "none"
       module: "none"
@@ -117,8 +117,8 @@ alignment:
       lean: "AccelerationGradientNorm.tradeoff"
       module: "Solution"
       status: "proved"
-      note: "Includes strict positivity and the explicit reciprocal bound for finite limsup."
-    - source: "arXiv:2609.05710v1, Section 3 and Appendix C, optimal limsup forces convergence, recovery of Theorem 4 from the corollary, continuity and monotonicity of the root"
+      note: "Includes strict positivity and the explicit reciprocal bound for finite limsup. The proof uses continuity of the root."
+    - source: "arXiv:2609.05710v1, Section 3 and Appendix C, optimal limsup forces convergence, recovery of Theorem 4 from the corollary, monotonicity of the root"
       lean: "none"
       module: "none"
       status: "not formalized"
