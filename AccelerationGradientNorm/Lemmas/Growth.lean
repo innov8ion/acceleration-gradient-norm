@@ -8,8 +8,8 @@ open Filter Topology
 open scoped ENNReal
 namespace AccelerationGradientNorm
 
-/-- Strictly above the positive fixed point the increment bound leaves
-a positive gap. Squaring gives the quadratic defining the fixed point. -/
+/-- For γ > 0 and a above the positive fixed point, 1 + √(γa) is strictly
+below a. The second inequality controls the change of the square root above a. -/
 private lemma growth_gap {γ a : ℝ} (hγ : 0 < γ) (ha : root γ < a) :
     1 + Real.sqrt (γ * a) < a ∧ γ ≤ 2 * Real.sqrt (γ * a) := by
   unfold root at ha
@@ -26,8 +26,8 @@ private lemma growth_gap {γ a : ℝ} (hγ : 0 < γ) (ha : root γ < a) :
       nlinarith [mul_pos hγ (show 0 < a - γ/2 by linarith)]
     linarith [Real.le_sqrt_of_sq_le hsq]
 
-/-- Above the chosen threshold, increases in the square-root term are
-at most increases in the argument. -/
+/-- If γ > 0, 0 ≤ a ≤ u and γ ≤ 2√(γa), the increase from √(γa) to √(γu)
+is at most u − a. -/
 private lemma growth_drift {γ a u : ℝ} (hγ : 0 < γ) (ha : 0 ≤ a) (hu : a ≤ u)
     (hs : γ ≤ 2 * Real.sqrt (γ * a)) :
     Real.sqrt (γ * u) ≤ (u-a) + Real.sqrt (γ * a) := by
@@ -36,7 +36,8 @@ private lemma growth_drift {γ a u : ℝ} (hγ : 0 < γ) (ha : 0 ≤ a) (hu : a 
   nlinarith only [sq_nonneg (u-a), Real.sq_sqrt (mul_nonneg hγ.le ha),
     mul_le_mul_of_nonneg_left hs (sub_nonneg.mpr hu)]
 
-/-- A nonnegative sequence cannot keep losing at least η/(n+1) on a tail. -/
+/-- For fixed η > 0, a nonnegative sequence cannot decrease by at least
+η/(n+1) at every step n from some index onward. -/
 private lemma no_harmonic_descent (u : ℕ → ℝ) (hu : ∀ n, 0 ≤ u n)
     {η : ℝ} (hη : 0 < η) (N : ℕ)
     (h : ∀ n ≥ N, u (n+1) ≤ u n - η / (n+1 : ℝ)) : False := by

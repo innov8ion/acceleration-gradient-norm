@@ -8,7 +8,7 @@ open Filter Topology
 open scoped ENNReal
 namespace AccelerationGradientNorm
 
-/-- One-sided Huber function. Its quadratic branch includes all negative inputs. -/
+/-- One-sided Huber function, quadratic on y ≤ δ and affine on y ≥ δ. -/
 private def huber (δ y : ℝ) : ℝ :=
   if y ≤ δ then y^2 / 2 else δ * y - δ^2 / 2
 
@@ -103,7 +103,7 @@ private lemma huber_bound (β : ℕ → ℕ → ℝ) (L : ℝ) (hL : 0 < L) (b :
     congr 1
     field_simp
 
-/-- Lemma 1. The plateau instance bounds performance at every positive horizon. -/
+/-- Lemma 1. For L > 0 the plateau instance gives a lower bound at each positive horizon. -/
 theorem plateau_bound (β : ℕ → ℕ → ℝ) (L : ℝ) (hL : 0 < L) (b : Bool) (N : ℕ) (hN : 0 < N) :
     ENNReal.ofReal (1 / (record β N + 1/2)) ≤ performance β L b N := by
   have hR : 0 ≤ record β N := by simpa using huber_row_le β hN.le

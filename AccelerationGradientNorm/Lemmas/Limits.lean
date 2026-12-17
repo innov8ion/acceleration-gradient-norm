@@ -31,7 +31,8 @@ private theorem scale_lower {β : ℕ → ℕ → ℝ} {L : ℝ} {b : Bool} {n :
   rw [ENNReal.ofReal_mul (Nat.cast_nonneg n), ENNReal.ofReal_natCast]
   exact mul_le_mul_right h _
 
-/-- Large jumps would contradict the assumed eventual cap on normalized performance. -/
+/-- For L > 0 and γ > 0 strictly above the limsup of scaled performance,
+the threshold-crossing inequality eventually bounds each record increment. -/
 private theorem increment_cap (β : ℕ → ℕ → ℝ) (L : ℝ) (hL : 0 < L) (b : Bool)
     (γ : ℝ) (hγ : 0 < γ) (hc : limsup (scaled β L b) atTop < ENNReal.ofReal γ) :
     ∀ᶠ n in atTop, record β (n+1) - record β n ≤
@@ -51,8 +52,9 @@ private theorem increment_cap (β : ℕ → ℕ → ℝ) (L : ℝ) (hL : 0 < L) 
     exact hu
   · linarith [Real.sqrt_nonneg (γ * (record β n + 1/2) / (n+1 : ℝ))]
 
-/-- The plateau inequality and the cap on the average record slope give a lower
-bound for the liminf. First let the strict majorant a decrease to the fixed point. -/
+/-- For L > 0 and γ > 0 strictly above the limsup of scaled performance,
+the plateau inequality gives a liminf of at least 1 / root γ after taking
+the limit in the bound on the average record slope. -/
 private theorem lower_of_cap (β : ℕ → ℕ → ℝ) (L : ℝ) (hL : 0 < L) (b : Bool)
     (γ : ℝ) (hγ : 0 < γ) (hc : limsup (scaled β L b) atTop < ENNReal.ofReal γ) :
     ENNReal.ofReal (1 / root γ) ≤ liminf (scaled β L b) atTop := by

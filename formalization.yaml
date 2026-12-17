@@ -59,7 +59,7 @@ fidelity:
 review:
   status: "self-assessed"
   reviewers: []
-  notes: "Drafted by GPT-6.3 Astra High. Independent cross-family Stage 2 audit by Claude Opus 5.5 High passed the statements and failed the record on the zero-liminf implication. A fresh Claude Opus 5.5 record-only recheck passed after the coverage correction. The first Stage 4 record audit identified an omitted nonnegativity condition in a helper comment, now corrected. No peer review."
+  notes: "Drafted by GPT-6.3 Astra High. Independent cross-family Stage 2 audit by Claude Opus 5.5 High passed the statements and failed the record on the zero-liminf implication. A fresh Claude Opus 5.5 record-only recheck passed after the coverage correction. Two Stage 4 record audits flagged missing conditions in helper comments. The comments now specify the nonnegative record cap and the strictly positive harmonic decrement. No peer review."
 alignment:
   namespace: "AccelerationGradientNorm"
   inventory: "all-results"
@@ -93,7 +93,7 @@ alignment:
       lean: "AccelerationGradientNorm.plateau"
       module: "Solution"
       status: "proved"
-      note: "Both dimension choices at every positive horizon. The Huber construction verifies convexity, smoothness and the plateau trajectory inside the proof."
+      note: "For L > 0, the bound holds for both dimension choices at each N ≥ 1. Multiplying by N gives the Section 3 form. Convexity, smoothness and the plateau trajectory are verified inside the proof."
     - source: "arXiv:2609.05710v1, Section 2 and Appendix A, Lemma 2 (threshold crossing)"
       lean: "AccelerationGradientNorm.crossing"
       module: "Solution"

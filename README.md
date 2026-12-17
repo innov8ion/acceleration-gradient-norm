@@ -46,7 +46,7 @@ density-one constructions and best-so-far guarantees are outside this project.
 | --- | --- |
 | [Defs](AccelerationGradientNorm/Defs.lean) | Realized ratios, worst-case performance, records and the fixed point |
 | [Basic](AccelerationGradientNorm/Basic.lean) | A quadratic example with a positive initial gap |
-| [Huber](AccelerationGradientNorm/Lemmas/Huber.lean) | Lemmas 1 and 2. The plateau bounds performance when row sums grow slowly. The crossing bound controls large jumps in the record row sum. |
+| [Huber](AccelerationGradientNorm/Lemmas/Huber.lean) | Lemmas 1 and 2. The plateau lower bound depends on the largest row sum so far. The crossing lower bound also uses the size of a new record jump. |
 | [Growth](AccelerationGradientNorm/Lemmas/Growth.lean) | Lemma 8. An eventual cap on record increments bounds the asymptotic record slope. |
 | [Limits](AccelerationGradientNorm/Lemmas/Limits.lean) | Theorem 4 and Corollary 5 |
 
@@ -63,7 +63,7 @@ Extended nonnegative reals allow an infinite limsup.
 | arXiv:2609.05710v1, Introduction, infimum of liminfs equals zero | none | not formalized | Depends on the accelerated construction. |
 | arXiv:2609.05710v1, Abstract, Introduction and Section 4, disproof of the pointwise conjecture | none | not formalized | The sparse and density-one counterexamples are outside scope. |
 | arXiv:2609.05710v1, Abstract, Introduction, Sections 3 and 4, Appendix C, fast subsequence (zero liminf) forces infinite limsup | `AccelerationGradientNorm.tradeoff` | proved | For L > 0, a zero liminf of N times the performance forces an infinite limsup because the finite branch gives a positive liminf. No separate subsequence extraction theorem is claimed. |
-| arXiv:2609.05710v1, Section 2 and Appendix A, Lemma 1 (plateau), also rescaled by N in Section 3 | `AccelerationGradientNorm.plateau` | proved | Both dimension choices at every positive horizon. The Huber construction verifies convexity, smoothness and the plateau trajectory inside the proof. |
+| arXiv:2609.05710v1, Section 2 and Appendix A, Lemma 1 (plateau), also rescaled by N in Section 3 | `AccelerationGradientNorm.plateau` | proved | For L > 0, the bound holds for both dimension choices at each N ≥ 1. Multiplying by N gives the Section 3 form. Convexity, smoothness and the plateau trajectory are verified inside the proof. |
 | arXiv:2609.05710v1, Section 2 and Appendix A, Lemma 2 (threshold crossing) | `AccelerationGradientNorm.crossing` | proved | The new record is indexed by n+1. |
 | arXiv:2609.05710v1, Section 2, GD row sums, positive steps and the Huber bounds for GD | none | not formalized | No separate GD specialization. |
 | arXiv:2609.05710v1, Section 3, Table 1 and Appendix B, Proposition 3 (regular growth), maximum bound with equality at two, divergence at zero slope, GD, Heavy Ball and restart examples | none | not formalized | Separate liminf bound requiring record regularity. |
