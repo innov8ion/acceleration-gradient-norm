@@ -1,3 +1,5 @@
 module
 
-public import AccelerationGradientNorm.Lemmas.Limits
+public import AccelerationGradientNorm.Lemmas.Rigidity
+public import AccelerationGradientNorm.Lemmas.RGP
+public import AccelerationGradientNorm.Lemmas.Applications

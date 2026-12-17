@@ -27,4 +27,13 @@ theorem sanity (N : ℕ) : (0 : ℝ) < 1 ∧ realizes ℝ (fun _ _ => 0) 1 N 2 :
   · simp
   · norm_num
 
+open Filter in
+/-- Theorem 6 allows ω(n) = n + 1 at every index, including zero. -/
+theorem sanity_weight :
+    Monotone (fun n : ℕ => (n : ℝ) + 1) ∧ (∀ n : ℕ, 1 ≤ (n : ℝ) + 1) ∧
+      Tendsto (fun n : ℕ => (n : ℝ) + 1) atTop atTop := by
+  refine ⟨fun i j h => by simpa using (Nat.cast_le (α := ℝ)).mpr h,
+    fun n => by simp, tendsto_atTop_mono (fun n => ?_) tendsto_natCast_atTop_atTop⟩
+  exact le_add_of_nonneg_right zero_le_one
+
 end AccelerationGradientNorm

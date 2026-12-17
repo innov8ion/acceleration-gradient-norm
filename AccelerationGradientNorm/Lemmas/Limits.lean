@@ -10,22 +10,22 @@ open Filter Topology
 open scoped ENNReal
 namespace AccelerationGradientNorm
 
-private theorem row_nonneg (β : ℕ → ℕ → ℝ) (n : ℕ) : 0 ≤ record β n := by
+theorem row_nonneg (β : ℕ → ℕ → ℝ) (n : ℕ) : 0 ≤ record β n := by
   have h := Finset.le_sup' (fun k => ∑ i ∈ Finset.range k, β i k)
     (show 0 ∈ Finset.range (n+1) by simp)
   simp only [Finset.range_zero, Finset.sum_empty] at h
   exact h
 
-private theorem rows_mono (β : ℕ → ℕ → ℝ) : Monotone (record β) := by
+theorem rows_mono (β : ℕ → ℕ → ℝ) : Monotone (record β) := by
   intro m n h
   exact Finset.sup'_mono _ (Finset.range_mono (Nat.succ_le_succ h)) _
 
-private theorem root_pos {γ : ℝ} (h : 0 ≤ γ) : 0 < root γ := by
+theorem root_pos {γ : ℝ} (h : 0 ≤ γ) : 0 < root γ := by
   unfold root
   positivity
 
 /-- Scale a real lower bound before using a cap on the extended-real performance. -/
-private theorem scale_lower {β : ℕ → ℕ → ℝ} {L : ℝ} {b : Bool} {n : ℕ} {r : ℝ}
+theorem scale_lower {β : ℕ → ℕ → ℝ} {L : ℝ} {b : Bool} {n : ℕ} {r : ℝ}
     (h : ENNReal.ofReal r ≤ performance β L b n) :
     ENNReal.ofReal (n * r) ≤ scaled β L b n := by
   rw [ENNReal.ofReal_mul (Nat.cast_nonneg n), ENNReal.ofReal_natCast]
@@ -33,7 +33,7 @@ private theorem scale_lower {β : ℕ → ℕ → ℝ} {L : ℝ} {b : Bool} {n :
 
 /-- For L > 0 and γ > 0 strictly above the limsup of scaled performance,
 the threshold-crossing inequality eventually bounds each record increment. -/
-private theorem increment_cap (β : ℕ → ℕ → ℝ) (L : ℝ) (hL : 0 < L) (b : Bool)
+theorem increment_cap (β : ℕ → ℕ → ℝ) (L : ℝ) (hL : 0 < L) (b : Bool)
     (γ : ℝ) (hγ : 0 < γ) (hc : limsup (scaled β L b) atTop < ENNReal.ofReal γ) :
     ∀ᶠ n in atTop, record β (n+1) - record β n ≤
       1 + Real.sqrt (γ * (record β n + 1/2) / (n+1 : ℝ)) := by
@@ -55,7 +55,7 @@ private theorem increment_cap (β : ℕ → ℕ → ℝ) (L : ℝ) (hL : 0 < L) 
 /-- For L > 0 and γ > 0 strictly above the limsup of scaled performance,
 the plateau inequality gives a liminf of at least 1 / root γ after taking
 the limit in the bound on the average record slope. -/
-private theorem lower_of_cap (β : ℕ → ℕ → ℝ) (L : ℝ) (hL : 0 < L) (b : Bool)
+theorem lower_of_cap (β : ℕ → ℕ → ℝ) (L : ℝ) (hL : 0 < L) (b : Bool)
     (γ : ℝ) (hγ : 0 < γ) (hc : limsup (scaled β L b) atTop < ENNReal.ofReal γ) :
     ENNReal.ofReal (1 / root γ) ≤ liminf (scaled β L b) atTop := by
   have hg := scalar_growth_bound (record β) (row_nonneg β) (rows_mono β)

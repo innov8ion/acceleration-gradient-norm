@@ -4,7 +4,7 @@ public import AccelerationGradientNorm
 
 public section
 open Filter
-open scoped ENNReal
+open scoped ENNReal Topology
 namespace AccelerationGradientNorm
 
 /-- Lemma 1. For L > 0 the plateau instance gives a lower bound at each positive horizon. -/
@@ -39,5 +39,108 @@ theorem tradeoff (β : ℕ → ℕ → ℝ) (L : ℝ) (hL : 0 < L) (b : Bool) :
     (∃ γ : ℝ, 0 ≤ γ ∧ limsup (scaled β L b) atTop = ENNReal.ofReal γ ∧
       0 < 1 / root γ ∧ ENNReal.ofReal (1 / root γ) ≤ liminf (scaled β L b) atTop) :=
   tradeoff_bound β L hL b
+
+/-- Proposition 3. -/
+theorem regular_growth (β : ℕ → ℕ → ℝ) (L : ℝ) (hL : 0 < L) (b : Bool)
+    (a : ℝ) (ha : 0 ≤ a)
+    (hB : Tendsto (fun n : ℕ => record β n / n) atTop (𝓝 a))
+    (hΔ : Tendsto (fun n => record β (n+1) - record β n) atTop (𝓝 a)) :
+    ENNReal.ofReal (1/2) ≤ liminf (scaled β L b) atTop :=
+  regular_growth_bound β L hL b a ha hB hΔ
+
+/-- Section 3, equality case of Corollary 5. -/
+theorem optimal_convergence (β : ℕ → ℕ → ℝ) (L : ℝ) (hL : 0 < L) (b : Bool)
+    (h : limsup (scaled β L b) atTop = ENNReal.ofReal (1/2)) :
+    Tendsto (scaled β L b) atTop (𝓝 (ENNReal.ofReal (1/2))) :=
+  optimal_convergence_bound β L hL b h
+
+/-- Corollary 10. -/
+theorem rigidity (β : ℕ → ℕ → ℝ) (L : ℝ) (hL : 0 < L) (b : Bool)
+    (h : limsup (scaled β L b) atTop = ENNReal.ofReal (1/2)) :
+    Tendsto (fun n : ℕ => record β n / n) atTop (𝓝 2) ∧
+    Tendsto (fun n : ℕ =>
+      (∑ k ∈ Finset.range n, |record β (k+1) - record β k - 2|) / n) atTop (𝓝 0) :=
+  rigidity_bound β L hL b h
+
+/-- Appendix D.1, stepsizes and telescope. -/
+theorem rgp_steps :
+    (∀ k : ℕ, 1 < rgpStep (k+1) ∧ rgpStep (k+1) < 2) ∧
+    (∀ N : ℕ, 1 / (2 - rgpStep N) = 1/2 + ∑ i ∈ Finset.range N, rgpStep (i+1)) ∧
+    Tendsto rgpStep atTop (𝓝 2) :=
+  rgp_steps_bound
+
+/-- Appendix D.1, exact rate. -/
+theorem rgp_exact (L : ℝ) (hL : 0 < L) (b : Bool) (N : ℕ) (hN : 0 < N) :
+    performance rgpTable L b N = ENNReal.ofReal (2 - rgpStep N) :=
+  rgp_exact_bound L hL b N hN
+
+/-- Appendix D.1, the common quadratic with x₀ = 1. -/
+theorem rgp_quadratic (L : ℝ) (hL : 0 < L) (b : Bool) :
+    let f : ℝ → ℝ := fun y => L * y^2 / 2
+    let g : ℝ → ℝ := fun y => L * y
+    ConvexOn ℝ Set.univ f ∧ (∀ y, HasGradientAt f (g y) y) ∧
+    (∀ y w, ‖g y - g w‖ ≤ L * ‖y - w‖) ∧ (∀ y, f 0 ≤ f y) ∧ f 0 < f 1 ∧
+    ∃ x : ℕ → ℝ, x 0 = 1 ∧
+      (∀ k, x k = x 0 - (1 / L) • ∑ i ∈ Finset.range k, rgpTable i k • g (x i)) ∧
+      ∀ N : ℕ, 0 < N → performance rgpTable L b N =
+        ENNReal.ofReal (‖g (x N)‖^2 / (L * (f (x 0) - f 0))) :=
+  rgp_quadratic_bound L hL b
+
+/-- Section 3 and Remark 9. -/
+theorem rgp_attainment (L : ℝ) (hL : 0 < L) (b : Bool) :
+    Tendsto (scaled rgpTable L b) atTop (𝓝 (ENNReal.ofReal (1/2))) ∧
+    (⨅ β : ℕ → ℕ → ℝ, limsup (scaled β L b) atTop) = ENNReal.ofReal (1/2) :=
+  rgp_attainment_bound L hL b
+
+/-- Appendix E, finite-horizon rate needed for the applications. -/
+theorem finite_acceleration (L : ℝ) (hL : 0 < L) : HasEndpoints L 4 2 :=
+  finite_acceleration_bound L hL
+
+/-- Theorem 11(i), with a predetermined selector. -/
+theorem transfer_best (L C p : ℝ) (hL : 0 < L) (hC : 0 < C) (hp : 0 < p)
+    (h : HasEndpoints L C p) :
+    ∃ (β : ℕ → ℕ → ℝ) (sel : ℕ → ℕ), (∀ n, sel n ≤ n) ∧
+      ∀ n : ℕ, 0 < n → bestPerformance β L n ≤ performance β L false (sel n) ∧
+        performance β L false (sel n) ≤ ENNReal.ofReal (C * (4:ℝ)^p / ((n:ℝ)+1)^p) :=
+  transfer_best_bound L C p hL hC hp h
+
+/-- Theorem 11(ii). -/
+theorem transfer_fixed (L C p : ℝ) (hL : 0 < L) (hC : 0 < C) (hp : 0 < p)
+    (h : HasEndpoints L C p) (r : ℝ) (hr : 0 < r) (hr' : r < 1) :
+    ∃ (β : ℕ → ℕ → ℝ) (S : Set ℕ), lowerDensity S = r ∧
+      limsup (fun n : ℕ => ENNReal.ofReal ((n:ℝ)^p) * performance β L false n)
+        (atTop ⊓ Filter.principal S) ≤ ENNReal.ofReal (C * (2:ℝ)^p * ((1+r)/(1-r))^p) :=
+  transfer_fixed_bound L C p hL hC hp h r hr hr'
+
+/-- Theorem 11(iii). -/
+theorem transfer_one (L C p : ℝ) (hL : 0 < L) (hC : 0 < C) (hp : 0 < p)
+    (h : HasEndpoints L C p) (ω : ℕ → ℝ) (hm : Monotone ω)
+    (hw : ∀ n, 1 ≤ ω n) (ht : Tendsto ω atTop atTop) :
+    ∃ (β : ℕ → ℕ → ℝ) (S : Set ℕ), lowerDensity S = 1 ∧
+      ∀ n ∈ S, 0 < n ∧ performance β L false n ≤ ENNReal.ofReal (ω n / (n:ℝ)^p) :=
+  transfer_one_bound L C p hL hC hp h ω hm hw ht
+
+/-- Theorem 6. -/
+theorem density_one (L : ℝ) (hL : 0 < L) (ω : ℕ → ℝ) (hm : Monotone ω)
+    (hw : ∀ n, 1 ≤ ω n) (ht : Tendsto ω atTop atTop) :
+    ∃ (β : ℕ → ℕ → ℝ) (S : Set ℕ), lowerDensity S = 1 ∧
+      ∀ n ∈ S, 0 < n ∧ performance β L false n ≤ ENNReal.ofReal (ω n / (n:ℝ)^2) :=
+  density_one_bound L hL ω hm hw ht
+
+/-- Proposition 7. -/
+theorem best_so_far (L : ℝ) (hL : 0 < L) :
+    ∃ (β : ℕ → ℕ → ℝ) (sel : ℕ → ℕ), (∀ n, sel n ≤ n) ∧
+      ∀ n : ℕ, 0 < n → bestPerformance β L n ≤ performance β L false (sel n) ∧
+        performance β L false (sel n) ≤ ENNReal.ofReal (64 / ((n:ℝ)+1)^2) :=
+  best_so_far_bound L hL
+
+/-- Section 4, dyadic endpoints and the pointwise conjecture. -/
+theorem sparse_acceleration (L : ℝ) (hL : 0 < L) :
+    (∃ β : ℕ → ℕ → ℝ,
+      (∀ j : ℕ, let n : ℕ := 2^(j+1) - 1;
+        performance β L false n ≤ ENNReal.ofReal (16 / ((n:ℝ)+3)^2)) ∧
+      liminf (scaled β L false) atTop = 0 ∧ limsup (scaled β L false) atTop = ⊤) ∧
+    (⨅ β : ℕ → ℕ → ℝ, liminf (scaled β L false) atTop) = 0 :=
+  sparse_acceleration_bound L hL
 
 end AccelerationGradientNorm
