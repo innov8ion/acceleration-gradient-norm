@@ -8,6 +8,67 @@ open Filter
 open scoped ENNReal Topology
 namespace AccelerationGradientNorm
 
+section
+variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+
+/-- Existence of a trajectory for any table, map and prescribed starting point. -/
+theorem trajectory_exists (β : ℕ → ℕ → ℝ) (g : E → E) (u : E) (L : ℝ) :
+    ∃ x : ℕ → E, x 0 = u ∧ ∀ n, x n =
+      u - (1/L) • ∑ i ∈ Finset.range n, β i n • g (x i) := by
+  let F (n : ℕ) (prev : ∀ i, i < n → E) :=
+    u - (1/L) • ∑ i ∈ Finset.range n, β i n • g (if h : i < n then prev i h else u)
+  let x (n : ℕ) := Nat.strongRecOn (motive := fun _ => E) n F
+  have hx (n : ℕ) : x n = u - (1/L) • ∑ i ∈ Finset.range n, β i n • g (x i) := by
+    conv => lhs; unfold x; rw [Nat.strongRecOn_eq]
+    unfold F
+    congr 2
+    exact Finset.sum_congr rfl fun i hi => by rw [dite_eq_left (Finset.mem_range.mp hi)]
+  exact ⟨x, by simpa using hx 0, hx⟩
+
+/-- Copy row t to any position after its inputs, assigning zero to unused columns. -/
+def placedRow (a : ℕ → ℕ → ℝ) (p : ℕ → ℕ) (t i : ℕ) : ℝ :=
+  ∑ j ∈ Finset.range t with p j = i, a j t
+
+/-- A placed row has exactly the local weighted sum once all inputs are available. -/
+theorem placement_sum (a : ℕ → ℕ → ℝ) (p : ℕ → ℕ) (t q : ℕ)
+    (hq : ∀ j < t, p j < q) (v : ℕ → E) :
+    ∑ i ∈ Finset.range q, placedRow a p t i • v i =
+      ∑ j ∈ Finset.range t, a j t • v (p j) := by
+  have hm : ∀ j ∈ Finset.range t, p j ∈ Finset.range q :=
+    fun j hj => Finset.mem_range.mpr (hq _ (Finset.mem_range.mp hj))
+  rw [← Finset.sum_fiberwise_of_maps_to hm (fun j => a j t • v (p j))]
+  apply Finset.sum_congr rfl
+  intro i _
+  rw [placedRow, Finset.sum_smul]
+  exact Finset.sum_congr rfl fun j hj => by rw [(Finset.mem_filter.mp hj).2]
+
+/-- A strictly increasing placement starting at zero preserves a finite run under the copied rows.
+The last row may be copied again at a later position. -/
+theorem place_run (a β : ℕ → ℕ → ℝ) (p : ℕ → ℕ) (hp : StrictMono p) (h0 : p 0 = 0)
+    (m : ℕ) (rows : ∀ t ≤ m, ∀ i < p t, β i (p t) = placedRow a p t i)
+    (g : E → E) (x y : ℕ → E) (L : ℝ) (start : x 0 = y 0)
+    (hx : ∀ n, x n = x 0 - (1/L) • ∑ i ∈ Finset.range n, β i n • g (x i))
+    (hy : ∀ t ≤ m, y t = y 0 - (1/L) • ∑ i ∈ Finset.range t, a i t • g (y i)) :
+    (∀ t ≤ m, x (p t) = y t) ∧
+    ∀ q, p m ≤ q → (∀ i < q, β i q = placedRow a p m i) → x q = y m := by
+  have copy (t q : ℕ) (ht : t ≤ m) (hq : p t ≤ q)
+      (hr : ∀ i < q, β i q = placedRow a p t i)
+      (prev : ∀ j < t, x (p j) = y j) : x q = y t := by
+    rw [hx q, hy t ht, start]
+    have he := placement_sum a p t q (fun j hj => (hp hj).trans_le hq) (fun i => g (x i))
+    congr 2
+    refine Eq.trans (Finset.sum_congr rfl fun i hi => ?_) (he.trans ?_)
+    · rw [hr _ (Finset.mem_range.mp hi)]
+    · exact Finset.sum_congr rfl fun j hj => by rw [prev _ (Finset.mem_range.mp hj)]
+  have H (t : ℕ) (ht : t ≤ m) : x (p t) = y t := by
+    induction t using Nat.strong_induction_on with
+    | ind t ih =>
+      by_cases hz : t = 0
+      · simpa [hz,h0] using start
+      exact copy t _ ht le_rfl (rows t ht) fun j hj => ih j hj (hj.le.trans ht)
+  exact ⟨H, fun q hq hr => copy m q le_rfl hq hr fun j hj => H j hj.le⟩
+end
+
 private theorem select_realization {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [CompleteSpace E] {β : ℕ → ℕ → ℝ} {L : ℝ} {n j : ℕ} {r : ℝ≥0∞}
     (hj : j ≤ n) (h : realizesBest E β L n r) :
@@ -97,14 +158,62 @@ private theorem epoch_realization {E : Type} [NormedAddCommGroup E] [InnerProduc
   rw [hend] at hr
   exact hr
 
-theorem embed_epochs (L C p : ℝ) (hL : 0 < L) (hC : 0 < C) (hp : 0 < p)
+/-- At a fresh restart, arbitrary earlier positions do not restrict the one-step instance. -/
+private theorem restart_realization {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    [CompleteSpace E] (a : ℕ → ℕ → ℕ → ℝ) (m : ℕ → ℕ) (L : ℝ) (k : ℕ) {r : ℝ≥0∞}
+    (h : realizes E (a k) L 1 r) : realizes E (epochTable a m) L (2^k) r := by
+  obtain ⟨f,g,z,y,hc,hg,hl,hz,hgap,hy,hr⟩ := h
+  obtain ⟨x,h0,hx⟩ := trajectory_exists (epochTable a m) g (y 0) L
+  have hend : x (2^k) = y 1 := by
+    rw [hx, hy 1 le_rfl]
+    have he := epoch_sum (a k) (fun i => g (x i)) (P := 2^k) (t := 0) (n := 2^k)
+      (by positivity) (by omega)
+    simp only [epochTable, Nat.log_pow (by decide : 1 < 2), Nat.sub_self, min_eq_left (Nat.zero_le _)]
+    rw [he]
+    simp [localIndex,h0]
+  exact ⟨f,g,z,x,hc,hg,hl,hz,by rwa [h0],fun i _ => by rw [h0]; exact hx i,
+    by rwa [hend,h0]⟩
+
+/-- After the first endpoint the repeated row gives the same row sum and leaves the record
+unchanged. -/
+private theorem epoch_stall (a : ℕ → ℕ → ℕ → ℝ) (m : ℕ → ℕ) (k n : ℕ)
+    (hm : 1 ≤ m k) (lo : 2^k + m k ≤ n) (hi : n < 2^(k+1)) :
+    record (epochTable a m) n = record (epochTable a m) (n-1) := by
+  have hn : 0 < n := by omega
+  let β := epochTable a m
+  have eq (q : ℕ) (hq : 2^k + (m k - 1) ≤ q) (hu : q < 2^(k+1)) :
+      ∑ i ∈ Finset.range q, β i q =
+        ∑ i ∈ Finset.range (m k - 1 + 1), a k i (m k - 1 + 1) := by
+    have hlog : Nat.log 2 q = k := Nat.log_eq_of_pow_le_of_lt_pow (by omega) hu
+    have hs := epoch_sum (a k) (fun _ => (1 : ℝ)) (by positivity : 0 < (2:ℕ)^k) hq
+    simpa [β,epochTable,hlog,min_eq_right (show m k - 1 ≤ q - 2^k by omega)] using hs
+  refine le_antisymm ?_ (rows_mono _ (Nat.sub_le _ _))
+  apply Finset.sup'_le
+  intro i hi'
+  have hi'' := Finset.mem_range.mp hi'
+  rcases (show i ≤ n by omega).eq_or_lt with rfl | h
+  · change (∑ j ∈ Finset.range i, β j i) ≤ record β (i-1)
+    rw [eq i (by omega) hi, ← eq (i-1) (by omega) (by omega)]
+    exact Finset.le_sup' (fun t => ∑ j ∈ Finset.range t, β j t) (Finset.mem_range.mpr (by omega))
+  · exact Finset.le_sup' (fun t => ∑ j ∈ Finset.range t, β j t) (Finset.mem_range.mpr (by omega))
+
+/-- Dyadic embedding with the endpoint bound, one-step comparison and exact record identity. -/
+theorem embed_restarts (L C p : ℝ) (hL : 0 < L) (hC : 0 < C) (hp : 0 < p)
     (h : HasEndpoints L C p) (m : ℕ → ℕ) (hm : ∀ k, 1 ≤ m k ∧ m k ≤ 2^k) :
-    ∃ β : ℕ → ℕ → ℝ, ∀ k n : ℕ, 2^k + (m k - 1) ≤ n → n < 2^(k+1) →
+    ∃ β : ℕ → ℕ → ℝ,
+      (∀ k : ℕ, ∃ a : ℕ → ℕ → ℝ, performance a L false 1 ≤ performance β L false (2^k)) ∧
+      (∀ k n : ℕ, 2^k + m k ≤ n → n < 2^(k+1) → record β n = record β (n-1)) ∧
+      ∀ k n : ℕ, 2^k + (m k - 1) ≤ n → n < 2^(k+1) →
       performance β L false n ≤ ENNReal.ofReal (C / ((m k : ℝ) + 1)^p) := by
   -- These are the sign assumptions of Theorem 11. Row copying alone preserves the ratio exactly.
   have _ := And.intro hL (And.intro hC hp)
   choose a ha using fun k => h (m k) (hm k).1
-  refine ⟨epochTable a m, ?_⟩
+  refine ⟨epochTable a m, ?_, fun k n => epoch_stall a m k n (hm k).1, ?_⟩
+  · intro k
+    refine ⟨a k, sSup_le_sSup ?_⟩
+    rintro r (hr | ⟨_,d,hd,hr⟩)
+    · exact Or.inl (restart_realization a m L k hr)
+    · exact Or.inr ⟨rfl,d,hd,restart_realization a m L k hr⟩
   intro k n hn hn'
   refine le_trans ?_ (ha k)
   apply sSup_le_sSup
@@ -112,6 +221,13 @@ theorem embed_epochs (L C p : ℝ) (hL : 0 < L) (hC : 0 < C) (hp : 0 < p)
   rcases hr with hreal | ⟨_, d, hd, hreal⟩
   · exact Or.inl (epoch_realization (hm k).1 hn hn' hreal)
   · exact Or.inr ⟨rfl, d, hd, epoch_realization (hm k).1 hn hn' hreal⟩
+
+theorem embed_epochs (L C p : ℝ) (hL : 0 < L) (hC : 0 < C) (hp : 0 < p)
+    (h : HasEndpoints L C p) (m : ℕ → ℕ) (hm : ∀ k, 1 ≤ m k ∧ m k ≤ 2^k) :
+    ∃ β : ℕ → ℕ → ℝ, ∀ k n : ℕ, 2^k + (m k - 1) ≤ n → n < 2^(k+1) →
+      performance β L false n ≤ ENNReal.ofReal (C / ((m k : ℝ) + 1)^p) := by
+  obtain ⟨β,_,_,hβ⟩ := embed_restarts L C p hL hC hp h m hm
+  exact ⟨β,hβ⟩
 
 end AccelerationGradientNorm
 end

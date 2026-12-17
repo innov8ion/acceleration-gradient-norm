@@ -20,7 +20,17 @@
     "AccelerationGradientNorm.transfer_one",
     "AccelerationGradientNorm.density_one",
     "AccelerationGradientNorm.best_so_far",
-    "AccelerationGradientNorm.sparse_acceleration"
+    "AccelerationGradientNorm.sparse_acceleration",
+    "AccelerationGradientNorm.logarithmic_restarts",
+    "AccelerationGradientNorm.slope_bound",
+    "AccelerationGradientNorm.zero_slope",
+    "AccelerationGradientNorm.small_record",
+    "AccelerationGradientNorm.gd_records",
+    "AccelerationGradientNorm.gd_concentration",
+    "AccelerationGradientNorm.heavy_ball_records",
+    "AccelerationGradientNorm.one_step",
+    "AccelerationGradientNorm.displacement",
+    "AccelerationGradientNorm.rgp_identities"
   ],
   "definition_names": [],
   "permitted_axioms": [

@@ -50,8 +50,8 @@ $\mathcal G_N^{\mathrm{best}}\le\mathcal G_{p(N)}\le64/(N+1)^2$ for every $N\ge1
 
 ## Reading the Lean code
 
-[Challenge.lean](Challenge.lean) states the 19 targets with deliberate proof placeholders.
-[Solution.lean](Solution.lean) proves all 19 using the library. The
+[Challenge.lean](Challenge.lean) states the 29 targets with deliberate proof placeholders.
+[Solution.lean](Solution.lean) proves the first 19 using the library. Ten additional proofs are in progress. The
 [coverage table](#coverage) identifies additional supporting lemmas, partial
 results and omissions, including the general Heavy Ball examples and restart analysis.
 
@@ -94,9 +94,11 @@ The table does not inventory unrelated results of these two supporting papers.
 | arXiv:2609.05710v1, Section 2, display (Huber) and discussion of the derivative, plateau, convexity, smoothness and positions | `AccelerationGradientNorm.huber_deriv` | partial | The private supporting lemma huber_deriv is outside the compared theorems. It gives the derivative min{x, δ} for all real x and δ, hence δ for x ≥ δ. Convexity, L-smoothness and the plateau positions for the scaled examples with L > 0 are checked inside the proof of huber_bound, without separate declarations. |
 | arXiv:2609.05710v1, Section 2 and Appendix A, Lemma 1 (plateau), also rescaled by N in Section 3 | `AccelerationGradientNorm.plateau` | proved | For L > 0, the bound holds for both dimension choices at each N ≥ 1. Multiplying by N gives the Section 3 form. Convexity, smoothness and the plateau trajectory are verified inside the proof. |
 | arXiv:2609.05710v1, Section 2 and Appendix A, Lemma 2 (threshold crossing) | `AccelerationGradientNorm.crossing` | proved | For L > 0 the crossing bound applies when the record strictly increases at n+1. |
-| arXiv:2609.05710v1, Section 2, displacement interpretation of the record, GD row sums, positive steps and the Huber bounds for GD | none | not formalized | No separate displacement interpretation or GD specialization. |
+| arXiv:2609.05710v1, Section 2 and Section 4, positive GD steps and record growth | `AccelerationGradientNorm.gd_records` | proved | For positive normalized GD steps the record is their partial sum and every increment equals the corresponding step, hence is positive. |
+| arXiv:2609.05710v1, Section 2, GD specialization of the Huber bounds | `AccelerationGradientNorm.gd_records`<br>`AccelerationGradientNorm.plateau`<br>`AccelerationGradientNorm.crossing` | partial | For positive GD steps the identities substitute into the two general bounds at L > 0. No separate formula is stated for GD. |
 | arXiv:2609.05710v1, Section 3, Table 1 and Appendix B, Proposition 3 (regular growth) | `AccelerationGradientNorm.regular_growth` | proved | For L > 0, if the record divided by N and its increments tend to the same nonnegative slope, the liminf of N times the performance is at least 1/2 for both dimension choices. |
-| arXiv:2609.05710v1, Section 3, maximum bound with equality at two, divergence at zero slope, GD, Heavy Ball and restart examples | none | not formalized | The target is the proposition itself, without these refinements or examples. |
+| arXiv:2609.05710v1, Section 3, slope-dependent bound and equality at two | `AccelerationGradientNorm.slope_bound` | proved | For L > 0 and record averages and increments tending to a common a > 0, the scaled liminf is at least max(1/a,(a−1)²/a). This maximum is at least 1/2 with equality exactly at two. |
+| arXiv:2609.05710v1, Section 3, zero slope | `AccelerationGradientNorm.zero_slope` | proved | For L > 0, if the record divided by the horizon tends to zero, scaled performance tends to infinity without a condition on increments. |
 | arXiv:2609.05710v1, Abstract, Introduction, Table 1, Sections 3 and 4 and Appendix C, Theorem 4 | `AccelerationGradientNorm.anytime` | proved | For L > 0 the limsup lower bound includes the real line alone. |
 | arXiv:2609.05710v1, Abstract, Introduction, Table 1, Section 3 and Appendix C, Corollary 5 | `AccelerationGradientNorm.tradeoff` | proved | For L > 0 the finite-limsup branch gives strict positivity and the explicit reciprocal bound. The proof uses continuity of the root. |
 | arXiv:2609.05710v1, Section 3 and Appendix C, optimal limsup forces convergence | `AccelerationGradientNorm.optimal_convergence` | proved | For L > 0, if the limsup of N times the performance equals 1/2, the full scaled sequence converges to 1/2. This also holds on the real line alone. |
@@ -105,24 +107,29 @@ The table does not inventory unrelated results of these two supporting papers.
 | arXiv:2609.05710v1, Section 3 and Appendix D.1, exact RGP rate and common worst-case quadratic (upper bound from Rotaru, Glineur and Patrinos 2026, Corollary 2.19, arXiv:2406.17506v2) | `AccelerationGradientNorm.rgp_exact`<br>`AccelerationGradientNorm.rgp_quadratic` | proved | For L > 0 the RGP performance at each N ≥ 1 equals 2 − h_{N−1} for both dimension choices. The quadratic Lx²/2 started at 1 attains this value at every such horizon. |
 | arXiv:2609.05710v1, Section 4, dyadic concatenation and sparse accelerated endpoints | `AccelerationGradientNorm.sparse_acceleration` | partial | For L > 0 a single table achieves performance at most 16/(n+3)² at every n = 2^(j+1) − 1, with zero liminf and infinite limsup of scaled performance. The theorem does not specify the dyadic concatenation of OGM-G runs. |
 | arXiv:2609.05710v1, Abstract, Introduction, Table 1, Section 4 and Appendix E, Theorem 6 | `AccelerationGradientNorm.density_one` | proved | For L > 0 and any nondecreasing weight ω ≥ 1 tending to infinity, a single table achieves the bound ω(n)/n² at every horizon in a set of lower density one. |
-| arXiv:2609.05710v1, Section 4, logarithmic example, explicit restart spikes, record stalling and positive-step contrast | none | not formalized | These details of the construction are outside the existential conclusion. |
+| arXiv:2609.05710v1, Section 4 and Appendix E, logarithmic example, record stalling and explicit spikes | `AccelerationGradientNorm.logarithmic_restarts` | proved | For L > 0 one table has performance at most (1+log n)/n² with stationary record on a density-one set of positive horizons. Scaled performance tends to zero there and to infinity along 2^k, where performance is at least 1/2 for every natural k. No identification with OGM-G is claimed. |
 | arXiv:2609.05710v1, Abstract, Introduction, Table 1, Section 4 and Appendix E, Proposition 7 | `AccelerationGradientNorm.best_so_far` | proved | For L > 0 there exist a table and a predetermined selector with sel n ≤ n. At every n ≥ 1 the best performance is at most the selected performance, which is at most 64/(n+1)². |
 | arXiv:2609.05710v1, Section 4 and Appendix E, comparison of best and selected performance | `AccelerationGradientNorm.best_le_selected` | proved | For L > 0 and any j ≤ N the best performance through N is at most performance at j. This supporting theorem is outside the compared theorems. |
 | arXiv:2609.05710v1, Section 4, possible improvement of 64 | none | not formalized | No optimization of block lengths. |
-| arXiv:2609.05710v1, Appendix B, GD and Heavy Ball examples, weaker sufficient condition, comparison of bounds and periodic restarts | none | not formalized | No separate general examples or comparison theorem. |
-| arXiv:2609.05710v1, Appendices B and D.1, RGP stepsize limit, shifted mean step tending to two and sharpness of Proposition 3 | `AccelerationGradientNorm.rgp_steps`<br>`AccelerationGradientNorm.rgp_attainment` | partial | For L > 0 the RGP steps tend to two and scaled performance tends to 1/2. The shifted average and regularity of this table are not separately stated. |
+| arXiv:2609.05710v1, Appendix B, GD with convergent positive steps | `AccelerationGradientNorm.gd_records` | proved | When positive steps converge, record averages tend to the same limit and increments equal the steps. |
+| arXiv:2609.05710v1, Appendix B, Heavy Ball after fixed initialization | `AccelerationGradientNorm.heavy_ball_records` | proved | For positive α and \|μ\| < 1, the eventual Heavy Ball coefficient recurrence gives eventual equality of record and row sum. Record averages and increments tend to α/(1−μ). |
+| arXiv:2609.05710v1, Appendix B, weaker sufficient condition | `AccelerationGradientNorm.small_record` | proved | For L > 0 an eventual upper bound by every real a > 2 on the record divided by the horizon suffices for a scaled liminf of at least 1/2. |
+| arXiv:2609.05710v1, Appendix B, comparison of bounds and periodic restarts | none | not formalized | No general comparison or periodic example. |
+| arXiv:2609.05710v1, Appendices B and D.1, RGP regular growth, shifted mean and sharpness of Proposition 3 | `AccelerationGradientNorm.rgp_steps`<br>`AccelerationGradientNorm.gd_records`<br>`AccelerationGradientNorm.rgp_identities`<br>`AccelerationGradientNorm.rgp_attainment` | proved | The RGP steps and shifted mean tend to two. Applying the GD identities gives regular growth. For L > 0 the scaled RGP performance tends to 1/2. |
 | arXiv:2609.05710v1, Appendix C, Lemma 8 (scalar growth) | `AccelerationGradientNorm.scalar_growth` | proved | For nonnegative nondecreasing B and γ > 0 under the eventual increment bound, (B n + 1/2)/n is eventually at most each a > root γ. |
 | arXiv:2609.05710v1, Appendix C, Remark 9 (attainment at 1/2) | `AccelerationGradientNorm.rgp_attainment` | proved | For L > 0 the scaled performance of the RGP table tends to 1/2. Sharpness for larger limsups is open in the source. |
 | arXiv:2609.05710v1, Appendix D.1, stepsize bounds, telescope and limit of the stepsizes | `AccelerationGradientNorm.rgp_steps` | proved | Index zero represents h_{−1}. The subsequent steps lie strictly between one and two and tend to two. |
-| arXiv:2609.05710v1, Appendix D.1, quadratic product calculation | `AccelerationGradientNorm.rgp_quadratic` | partial | The conclusion for the common RGP quadratic is stated for L > 0, without a separate identity for the product. |
+| arXiv:2609.05710v1, Appendix D.1, quadratic product and scaled last step gap | `AccelerationGradientNorm.rgp_identities`<br>`AccelerationGradientNorm.rgp_quadratic`<br>`AccelerationGradientNorm.rgp_exact` | proved | The squared multiplier product times two equals the last step gap, whose product with the horizon tends to 1/2. For L > 0 at positive horizons the common quadratic realizes this gap as the exact RGP performance. |
 | arXiv:2609.05710v1, Section 3 and Appendix D.2, Corollary 10 | `AccelerationGradientNorm.rigidity` | proved | For L > 0, if the limsup of N times the performance is 1/2, the record divided by N tends to two and the mean absolute deviation of its increments from two tends to zero. |
-| arXiv:2609.05710v1, Appendix D.2, concentration of positive GD steps near two | none | not formalized | No separate positive-step specialization. |
+| arXiv:2609.05710v1, Appendix D.2, concentration of positive GD steps near two | `AccelerationGradientNorm.gd_concentration` | proved | For L > 0 and positive GD steps attaining scaled limsup 1/2, the fraction of steps at distance at least ε from two tends to zero for every ε > 0. |
 | arXiv:2609.05710v1, Section 4 and Appendix E, dyadic row embedding and endpoint reuse | `AccelerationGradientNorm.epoch_realization`<br>`AccelerationGradientNorm.embed_epochs` | partial | The private epoch_realization and supporting theorem embed_epochs are outside the compared theorems. They transfer endpoint ratios and bounds in dyadic epochs with block length between 1 and the epoch length, including repeated rows. They do not state a general trajectory embedding at arbitrary locations or identify the blocks as OGM-G. |
 | arXiv:2609.05710v1, Appendix E, arbitrary placements and accelerated subsequence | `AccelerationGradientNorm.sparse_acceleration` | partial | For L > 0 a single table achieves performance at most 16/(n+3)² at all n = 2^(j+1) − 1. The statement omits the general embedding at arbitrary future positions. |
 | arXiv:2609.05710v1, Appendix E, Theorem 11 (i), (ii) and (iii) | `AccelerationGradientNorm.transfer_best`<br>`AccelerationGradientNorm.transfer_fixed`<br>`AccelerationGradientNorm.transfer_one` | proved | For L, C and p positive, the finite endpoint premise is exactly the assumption of Theorem 11. Part (i) also supplies a selector fixed in advance. |
 | arXiv:2609.05710v1, Appendix E, finite endpoint existence implied by Kim and Fessler 2021, Theorem 6.1 (arXiv:1803.06600v4) | `AccelerationGradientNorm.finite_acceleration` | proved | For L > 0 and each positive m, some table has normalized performance at most 4/(m+1)² at m. This is the existence consequence only. Neither the OGM-G coefficients nor the sharper θ₀ bound are asserted. |
 | arXiv:2609.05710v1, Appendix E, application to OGM-G and fixed-density refinement | `AccelerationGradientNorm.density_one`<br>`AccelerationGradientNorm.best_so_far`<br>`AccelerationGradientNorm.transfer_fixed`<br>`AccelerationGradientNorm.finite_acceleration` | partial | For L > 0 the two unconditional rates are stated. The fixed-density application follows by specialization. No equivalence to OGM-G or separate specialized fixed-density theorem is stated. |
-| arXiv:2609.05710v1, Appendix E, within-epoch reproduction fraction, one-step bound, explicit spikes and block displacement | none | not formalized | Further block estimates outside the transfer statements. |
+| arXiv:2609.05710v1, Appendix E, sharp one-step bound | `AccelerationGradientNorm.one_step` | proved | For L > 0 every one-step table has performance at least 1/2 and the first RGP step attains equality, also on the real line alone. |
+| arXiv:2609.05710v1, Appendix E, block displacement | `AccelerationGradientNorm.displacement` | proved | For L, C, p > 0 and m ≥ 1 a bound C/(m+1)^p on performance forces record at least (m+1)^p/C − 1/2. |
+| arXiv:2609.05710v1, Appendix E, within-epoch reproduction fraction | none | not formalized | The asymptotic lower density is treated separately. |
 <!-- results-table:end -->
 
 ## Local checks
@@ -136,7 +143,7 @@ lake build
 ./scripts/check-lemma.sh Solution
 ```
 
-A build alone accepts proof placeholders. The last command checks dependencies of the 19
+A build alone accepts proof placeholders. The last command checks dependencies of the 29
 solution declarations for disallowed axioms, including those introduced by unfinished proofs.
 
 ## Credits
@@ -144,5 +151,5 @@ solution declarations for disallowed axioms, including those introduced by unfin
 The mathematics is due to Vernimmen and Glineur. The formalization uses Mathlib and the
 [TheoremRadar template](https://github.com/theoremradar/palomar-agent-template).
 OpenAI GPT-6.3 Astra assisted with design and Lean development. Claude Opus 5.5
-independently audited all 19 statements against the source. This automated check is separate
+independently audited the first 19 statements against the source. This automated check is separate
 from human peer review.

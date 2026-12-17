@@ -215,5 +215,72 @@ theorem sparse_acceleration (L : ℝ) (hL : 0 < L) :
     (⨅ β : ℕ → ℕ → ℝ, liminf (scaled β L false) atTop) = 0 := by
   sorry
 
+theorem logarithmic_restarts (L : ℝ) (hL : 0 < L) :
+    ∃ (β : ℕ → ℕ → ℝ) (S : Set ℕ), lowerDensity S = 1 ∧
+      (∀ n ∈ S, 0 < n ∧ record β n = record β (n-1) ∧
+        performance β L false n ≤ ENNReal.ofReal ((1 + Real.log n) / (n:ℝ)^2)) ∧
+      Tendsto (scaled β L false) (atTop ⊓ Filter.principal S) (𝓝 0) ∧
+      (∀ k : ℕ, ENNReal.ofReal (1/2) ≤ performance β L false (2^k)) ∧
+      Tendsto (fun k : ℕ => scaled β L false (2^k)) atTop (𝓝 ⊤) := by
+  sorry
+
+theorem slope_bound (β : ℕ → ℕ → ℝ) (L : ℝ) (hL : 0 < L) (b : Bool)
+    (a : ℝ) (ha : 0 < a)
+    (hB : Tendsto (fun n : ℕ => record β n / n) atTop (𝓝 a))
+    (hΔ : Tendsto (fun n => record β (n+1) - record β n) atTop (𝓝 a)) :
+    let M := max (1/a) ((a-1)^2/a)
+    1/2 ≤ M ∧ (M = 1/2 ↔ a = 2) ∧ ENNReal.ofReal M ≤ liminf (scaled β L b) atTop := by
+  sorry
+
+theorem zero_slope (β : ℕ → ℕ → ℝ) (L : ℝ) (hL : 0 < L) (b : Bool)
+    (hB : Tendsto (fun n : ℕ => record β n / n) atTop (𝓝 0)) :
+    Tendsto (scaled β L b) atTop (𝓝 ⊤) := by
+  sorry
+
+theorem small_record (β : ℕ → ℕ → ℝ) (L : ℝ) (hL : 0 < L) (b : Bool)
+    (h : ∀ a : ℝ, 2 < a → ∀ᶠ n : ℕ in atTop, record β n / n ≤ a) :
+    ENNReal.ofReal (1/2) ≤ liminf (scaled β L b) atTop := by
+  sorry
+
+theorem gd_records (h : ℕ → ℝ) (hp : ∀ i, 0 < h i) :
+    let β := fun i (_ : ℕ) => h i
+    (∀ n, record β n = ∑ i ∈ Finset.range n, h i) ∧
+    (∀ n, record β (n+1) - record β n = h n) ∧
+    ∀ a : ℝ, Tendsto h atTop (𝓝 a) → Tendsto (fun n : ℕ => record β n / n) atTop (𝓝 a) := by
+  sorry
+
+theorem gd_concentration (h : ℕ → ℝ) (hp : ∀ i, 0 < h i) (L : ℝ) (hL : 0 < L)
+    (b : Bool) (ho : limsup (scaled (fun i _ => h i) L b) atTop = ENNReal.ofReal (1/2))
+    (ε : ℝ) (hε : 0 < ε) :
+    Tendsto (fun n : ℕ => (((Finset.range n).filter fun i => ε ≤ |h i - 2|).card : ℝ) / n)
+      atTop (𝓝 0) := by
+  sorry
+
+theorem heavy_ball_records (β : ℕ → ℕ → ℝ) (α μ : ℝ) (ha : 0 < α) (hm : |μ| < 1)
+    (hr : ∀ᶠ n in atTop, ∀ i < n+2, β i (n+2) =
+      (if i < n+1 then (1+μ)*β i (n+1) else 0) -
+      (if i < n then μ*β i n else 0) + (if i = n+1 then α else 0)) :
+    (∀ᶠ n in atTop, record β n = ∑ i ∈ Finset.range n, β i n) ∧
+    Tendsto (fun n : ℕ => record β n / n) atTop (𝓝 (α/(1-μ))) ∧
+    Tendsto (fun n => record β (n+1) - record β n) atTop (𝓝 (α/(1-μ))) := by
+  sorry
+
+theorem one_step (L : ℝ) (hL : 0 < L) (b : Bool) :
+    (∀ β, ENNReal.ofReal (1/2) ≤ performance β L b 1) ∧
+    performance rgpTable L b 1 = ENNReal.ofReal (1/2) := by
+  sorry
+
+theorem displacement (β : ℕ → ℕ → ℝ) (L C p : ℝ) (hL : 0 < L) (hC : 0 < C)
+    (hp : 0 < p) (b : Bool) (m : ℕ) (hm : 0 < m)
+    (h : performance β L b m ≤ ENNReal.ofReal (C / ((m:ℝ)+1)^p)) :
+    ((m:ℝ)+1)^p / C - 1/2 ≤ record β m := by
+  sorry
+
+theorem rgp_identities :
+    (∀ n, 2 * ∏ i ∈ Finset.range n, (1 - rgpStep (i+1))^2 = 2 - rgpStep n) ∧
+    Tendsto (fun n : ℕ => (1/2 + ∑ i ∈ Finset.range n, rgpStep (i+1)) / n) atTop (𝓝 2) ∧
+    Tendsto (fun n : ℕ => (n:ℝ) * (2 - rgpStep n)) atTop (𝓝 (1/2)) := by
+  sorry
+
 end AccelerationGradientNorm
 end

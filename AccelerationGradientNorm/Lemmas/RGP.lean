@@ -8,7 +8,8 @@ open Filter
 open scoped ENNReal Topology RealInnerProductSpace
 namespace AccelerationGradientNorm
 
-private theorem step_data (k : ℕ) :
+/-- The RGP multiplier identity and the strict bounds on each positive-index step. -/
+theorem step_data (k : ℕ) :
     1 < rgpStep (k+1) ∧ rgpStep (k+1) < 2 ∧
     (2 - rgpStep k) * (rgpStep (k+1) - 1)^2 = 2 - rgpStep (k+1) := by
   induction k using Nat.strong_induction_on with

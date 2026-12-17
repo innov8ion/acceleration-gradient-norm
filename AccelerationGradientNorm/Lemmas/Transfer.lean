@@ -28,6 +28,31 @@ private theorem ceil_bounds {e : ℝ} (he : 0 < e) (he' : e ≤ 1) (k : ℕ) :
   push_cast
   exact mul_le_of_le_one_left (by positivity) he'
 
+/-- Appendix E, proportion of positions strictly after the endpoint in a fixed-density epoch. -/
+theorem reproduced_fraction (r : ℝ) (hr : 0 < r) (hr' : r < 1) :
+    Tendsto (fun k : ℕ =>
+      (((2^k - ⌈(1-r)/(1+r) * (2:ℝ)^k⌉₊ : ℕ) : ℝ) / 2^k)) atTop (𝓝 (2*r/(1+r))) := by
+  let e := (1-r)/(1+r)
+  have he : 0 < e := div_pos (by linarith) (by linarith)
+  have he' : e < 1 := (div_lt_one (by linarith : 0 < 1+r)).mpr (by linarith)
+  have ht := (tendsto_const_nhds (x := (1:ℝ))).div_atTop
+    (tendsto_pow_atTop_atTop_of_one_lt (by norm_num : (1:ℝ) < 2))
+  have hl := (tendsto_const_nhds (x := 1-e)).sub ht
+  rw [sub_zero,show 1-e = 2*r/(1+r) by unfold e; field_simp; ring] at hl
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le hl tendsto_const_nhds ?_ ?_
+  · intro k
+    have hm := (ceil_bounds he he'.le k).2
+    dsimp only
+    rw [Nat.cast_sub hm, Nat.cast_pow, Nat.cast_ofNat, ← show 1-e = 2*r/(1+r) by unfold e; field_simp; ring]
+    rw [le_div_iff₀ (by positivity), sub_mul, div_mul_cancel₀ _ (by positivity)]
+    linarith [Nat.ceil_lt_add_one (show 0 ≤ e*2^k by positivity)]
+  · intro k
+    have hm := (ceil_bounds he he'.le k).2
+    dsimp only
+    rw [Nat.cast_sub hm, Nat.cast_pow, Nat.cast_ofNat, ← show 1-e = 2*r/(1+r) by unfold e; field_simp; ring]
+    rw [div_le_iff₀ (by positivity)]
+    linarith [Nat.le_ceil (e*2^k)]
+
 theorem transfer_fixed_bound (L C p : ℝ) (hL : 0 < L) (hC : 0 < C) (hp : 0 < p)
     (h : HasEndpoints L C p) (r : ℝ) (hr : 0 < r) (hr' : r < 1) :
     ∃ (β : ℕ → ℕ → ℝ) (S : Set ℕ), lowerDensity S = r ∧
@@ -55,11 +80,13 @@ theorem transfer_fixed_bound (L C p : ℝ) (hL : 0 < L) (hC : 0 < C) (hp : 0 < p
   rw [hi, Real.inv_rpow he.le, ← div_eq_mul_inv]
   exact hrate
 
-theorem transfer_one_bound (L C p : ℝ) (hL : 0 < L) (hC : 0 < C) (hp : 0 < p)
+/-- Density-one transfer retaining only repeated endpoints and remembering the restart rows. -/
+theorem transfer_restarts (L C p : ℝ) (hL : 0 < L) (hC : 0 < C) (hp : 0 < p)
     (h : HasEndpoints L C p) (ω : ℕ → ℝ) (hm : Monotone ω)
     (hw : ∀ n, 1 ≤ ω n) (ht : Tendsto ω atTop atTop) :
     ∃ (β : ℕ → ℕ → ℝ) (S : Set ℕ), lowerDensity S = 1 ∧
-      ∀ n ∈ S, 0 < n ∧ performance β L false n ≤ ENNReal.ofReal (ω n / (n:ℝ)^p) := by
+      (∀ k : ℕ, ∃ a : ℕ → ℕ → ℝ, performance a L false 1 ≤ performance β L false (2^k)) ∧
+      ∀ n ∈ S, 0 < n ∧ record β n = record β (n-1) ∧ performance β L false n ≤ ENNReal.ofReal (ω n / (n:ℝ)^p) := by
   let A := C * (2:ℝ)^p
   have hA : 0 < A := by unfold A; positivity
   let e (k : ℕ) := (A / ω (2^k)) ^ p⁻¹
@@ -87,9 +114,22 @@ theorem transfer_one_bound (L C p : ℝ) (hL : 0 < L) (hC : 0 < C) (hp : 0 < p)
     exact (Nat.ceil_lt_add_one (mul_nonneg (le_min (he k).le zero_le_one)
       (by positivity : (0:ℝ) ≤ 2^k))).le.trans
         (add_le_add_left (mul_le_mul_of_nonneg_right (min_le_left _ _) (by positivity)) _)
-  obtain ⟨β,hβ⟩ := embed_epochs L C p hL hC hp h m hm'
-  obtain ⟨K,hK⟩ := eventually_atTop.1 (he0.eventually (gt_mem_nhds zero_lt_one))
-  refine ⟨β,goodEpochs m ∩ Set.Ici (2^K),density_full m hm' hm0 _, ?_⟩
+  -- Exclude the first endpoint so that every retained row is a copy.
+  let d (k : ℕ) := min (m k + 1) (2^k)
+  have hd (k : ℕ) : 1 ≤ d k ∧ d k ≤ 2^k :=
+    ⟨le_min (by omega) (by exact Nat.one_le_pow _ _ (by decide)), min_le_right _ _⟩
+  have hd0 : Tendsto (fun k => (d k : ℝ) / (2:ℝ)^k) atTop (𝓝 0) := by
+    have hu := hm0.add ((tendsto_const_nhds (x := (1:ℝ))).div_atTop
+      (tendsto_pow_atTop_atTop_of_one_lt (by norm_num : (1:ℝ) < 2)))
+    rw [add_zero] at hu
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hu
+      (fun k => by dsimp; positivity) (fun k => ?_)
+    simp only [← add_div]
+    exact div_le_div_of_nonneg_right (by exact_mod_cast (min_le_left (m k + 1) (2^k))) (by positivity)
+  obtain ⟨β,hfirst,hstall,hβ⟩ := embed_restarts L C p hL hC hp h m hm'
+  obtain ⟨K,hK⟩ := eventually_atTop.1
+    ((he0.eventually_lt_const zero_lt_one).and (hm0.eventually_lt_const zero_lt_one))
+  refine ⟨β,goodEpochs d ∩ Set.Ici (2^K),density_full d hd hd0 _, hfirst, ?_⟩
   rintro n ⟨⟨k,hk,hn⟩,hN⟩
   have hkn : 2^k ≤ n := by omega
   have hn0 : 0 < n := lt_of_lt_of_le (by positivity) hkn
@@ -97,17 +137,29 @@ theorem transfer_one_bound (L C p : ℝ) (hL : 0 < L) (hC : 0 < C) (hp : 0 < p)
     change 2^K ≤ n at hN
     by_contra! hlt
     exact hn.not_ge ((Nat.pow_le_pow_right (by decide : 0 < 2) hlt).trans hN)
-  refine ⟨hn0,(hβ k n hk hn).trans (ENNReal.ofReal_le_ofReal ?_)⟩
+  have hmklt : m k < 2^k := by
+    exact_mod_cast (div_lt_one (by positivity : (0:ℝ) < 2^k)).mp (hK k hKk).2
+  unfold d at hk
+  rw [min_eq_left hmklt, Nat.add_sub_cancel] at hk
+  refine ⟨hn0,hstall k n hk hn,(hβ k n (by omega) hn).trans (ENNReal.ofReal_le_ofReal ?_)⟩
   rw [le_div_iff₀ (by positivity), mul_comm]
   have hmk : e k * 2^k ≤ (m k : ℝ) := by
     unfold m
-    rw [min_eq_left (hK k hKk).le]
+    rw [min_eq_left (hK k hKk).1.le]
     exact Nat.le_ceil _
   refine (epoch_rate hC hp (he k) hn hmk).trans ?_
   change A / ((A / ω (2^k)) ^ p⁻¹) ^ p ≤ ω n
   rw [Real.rpow_inv_rpow (div_pos hA (hw' _)).le hp.ne',
     div_div_cancel₀ hA.ne']
   exact hm hkn
+
+theorem transfer_one_bound (L C p : ℝ) (hL : 0 < L) (hC : 0 < C) (hp : 0 < p)
+    (h : HasEndpoints L C p) (ω : ℕ → ℝ) (hm : Monotone ω)
+    (hw : ∀ n, 1 ≤ ω n) (ht : Tendsto ω atTop atTop) :
+    ∃ (β : ℕ → ℕ → ℝ) (S : Set ℕ), lowerDensity S = 1 ∧
+      ∀ n ∈ S, 0 < n ∧ performance β L false n ≤ ENNReal.ofReal (ω n / (n:ℝ)^p) := by
+  obtain ⟨β,S,hS,_,hs⟩ := transfer_restarts L C p hL hC hp h ω hm hw ht
+  exact ⟨β,S,hS,fun n hn => ⟨(hs n hn).1,(hs n hn).2.2⟩⟩
 
 end AccelerationGradientNorm
 end

@@ -3,3 +3,7 @@ module
 public import AccelerationGradientNorm.Lemmas.Rigidity
 public import AccelerationGradientNorm.Lemmas.RGP
 public import AccelerationGradientNorm.Lemmas.Applications
+public import AccelerationGradientNorm.Lemmas.Restart
+public import AccelerationGradientNorm.Lemmas.Slopes
+public import AccelerationGradientNorm.Lemmas.Methods
+public import AccelerationGradientNorm.Lemmas.Identities
