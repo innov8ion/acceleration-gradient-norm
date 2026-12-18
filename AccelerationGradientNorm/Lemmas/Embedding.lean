@@ -197,7 +197,9 @@ namespace Schedule
 @[expose] def Rate (A : ℕ → ℕ → ℕ → ℝ) (L C p : ℝ) := ∀ n : ℕ, 0 < n →
   performance (A n) L false n ≤ ENNReal.ofReal (C / ((n:ℝ)+1)^p)
 
-theorem pick {L C p : ℝ} (h : HasEndpoints L C p) : ∃ A, Rate A L C p := by sorry
+theorem pick {L C p : ℝ} (h : HasEndpoints L C p) : ∃ A, Rate A L C p := by
+  choose! A ha using h
+  exact ⟨A, ha⟩
 
 /- Dyadic embedding with the endpoint bound, one-step comparison and exact record identity. -/
 set_option maxHeartbeats 450000 in
@@ -207,12 +209,31 @@ theorem explicit_restarts (L C p : ℝ) (hL : 0 < L) (hC : 0 < C) (hp : 0 < p)
       (∀ k : ℕ, ∃ a : ℕ → ℕ → ℝ, performance a L false 1 ≤ performance β L false (2^k)) ∧
       (∀ k n : ℕ, 2^k + m k ≤ n → n < 2^(k+1) → record β n = record β (n-1)) ∧
       ∀ k n : ℕ, 2^k + (m k - 1) ≤ n → n < 2^(k+1) →
-      performance β L false n ≤ ENNReal.ofReal (C / ((m k : ℝ) + 1)^p) := by sorry
+      performance β L false n ≤ ENNReal.ofReal (C / ((m k : ℝ) + 1)^p) := by
+  -- These are the sign assumptions of Theorem 11. Row copying alone preserves the ratio exactly.
+  have _ := And.intro hL (And.intro hC hp)
+  let a (k : ℕ) := A₀ (m k)
+  have ha (k : ℕ) := h (m k) (hm k).1
+  refine ⟨epochTable a m, rfl, ?_, fun k n => epoch_stall a m k n (hm k).1, ?_⟩
+  · intro k
+    refine ⟨a k, sSup_le_sSup ?_⟩
+    rintro r (hr | ⟨_,d,hd,hr⟩)
+    · exact Or.inl (restart_realization a m L k hr)
+    · exact Or.inr ⟨rfl,d,hd,restart_realization a m L k hr⟩
+  intro k n hn hn'
+  refine le_trans ?_ (ha k)
+  apply sSup_le_sSup
+  intro r hr
+  rcases hr with hreal | ⟨_, d, hd, hreal⟩
+  · exact Or.inl (epoch_realization (a := a) (m := m) (k := k) (n := n) (hm k).1 hn hn' hreal)
+  · exact Or.inr ⟨rfl, d, hd, epoch_realization (a := a) (m := m) (k := k) (n := n) (hm k).1 hn hn' hreal⟩
 
 theorem explicit_epochs (L C p : ℝ) (hL : 0 < L) (hC : 0 < C) (hp : 0 < p)
     (A₀ : ℕ → ℕ → ℕ → ℝ) (h : Rate A₀ L C p) (m : ℕ → ℕ) (hm : ∀ k, 1 ≤ m k ∧ m k ≤ 2^k) :
     ∃ β : ℕ → ℕ → ℝ, β = rows A₀ m ∧ ∀ k n : ℕ, 2^k + (m k - 1) ≤ n → n < 2^(k+1) →
-      performance β L false n ≤ ENNReal.ofReal (C / ((m k : ℝ) + 1)^p) := by sorry
+      performance β L false n ≤ ENNReal.ofReal (C / ((m k : ℝ) + 1)^p) := by
+  obtain ⟨β,eq,_,_,hβ⟩ := explicit_restarts L C p hL hC hp A₀ h m hm
+  exact ⟨β,eq,hβ⟩
 
 end Schedule
 
@@ -223,7 +244,10 @@ theorem embed_restarts (L C p : ℝ) (hL : 0 < L) (hC : 0 < C) (hp : 0 < p)
       (∀ k : ℕ, ∃ a : ℕ → ℕ → ℝ, performance a L false 1 ≤ performance β L false (2^k)) ∧
       (∀ k n : ℕ, 2^k + m k ≤ n → n < 2^(k+1) → record β n = record β (n-1)) ∧
       ∀ k n : ℕ, 2^k + (m k - 1) ≤ n → n < 2^(k+1) →
-      performance β L false n ≤ ENNReal.ofReal (C / ((m k : ℝ) + 1)^p) := by sorry
+      performance β L false n ≤ ENNReal.ofReal (C / ((m k : ℝ) + 1)^p) := by
+  obtain ⟨A,ha⟩ := Schedule.pick h
+  obtain ⟨β,_,hb⟩ := Schedule.explicit_restarts L C p hL hC hp A ha m hm
+  exact ⟨β,hb⟩
 
 theorem embed_epochs (L C p : ℝ) (hL : 0 < L) (hC : 0 < C) (hp : 0 < p)
     (h : HasEndpoints L C p) (m : ℕ → ℕ) (hm : ∀ k, 1 ≤ m k ∧ m k ≤ 2^k) :

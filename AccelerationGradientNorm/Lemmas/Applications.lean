@@ -30,7 +30,9 @@ theorem sparse_acceleration_bound (L : ℝ) (hL : 0 < L) :
       (∀ j : ℕ, let n : ℕ := 2^(j+1) - 1;
         performance β L false n ≤ ENNReal.ofReal (16 / ((n:ℝ)+3)^2)) ∧
       liminf (scaled β L false) atTop = 0 ∧ limsup (scaled β L false) atTop = ⊤) ∧
-    (⨅ β : ℕ → ℕ → ℝ, liminf (scaled β L false) atTop) = 0 := by sorry
+    (⨅ β : ℕ → ℕ → ℝ, liminf (scaled β L false) atTop) = 0 := by
+  obtain ⟨⟨β,_,hs⟩,hi⟩ := OG.sparse_acceleration_bound L hL
+  exact ⟨⟨β,hs⟩,hi⟩
 
 end AccelerationGradientNorm
 end

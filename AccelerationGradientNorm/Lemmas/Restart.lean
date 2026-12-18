@@ -15,12 +15,16 @@ theorem density_spikes (L : ℝ) (hL : 0 < L) (ω : ℕ → ℝ) (hm : Monotone 
       (∀ n ∈ S, 0 < n ∧ record β n = record β (n-1) ∧
         performance β L false n ≤ ENNReal.ofReal (ω n / (n:ℝ)^2)) ∧
       (∀ k : ℕ, ENNReal.ofReal (1/2) ≤ performance β L false (2^k)) ∧
-      Tendsto (fun k : ℕ => scaled β L false (2^k)) atTop (𝓝 ⊤) := by sorry
+      Tendsto (fun k : ℕ => scaled β L false (2^k)) atTop (𝓝 ⊤) := by
+  obtain ⟨β,S,_,hs⟩ := OG.density_spikes L hL ω hm hw ht
+  exact ⟨β,S,hs⟩
 
 theorem fixed_acceleration (L r : ℝ) (hL : 0 < L) (hr : 0 < r) (hr' : r < 1) :
     ∃ (β : ℕ → ℕ → ℝ) (S : Set ℕ), lowerDensity S = r ∧
       limsup (fun n : ℕ => ENNReal.ofReal ((n:ℝ)^2) * performance β L false n)
-        (atTop ⊓ Filter.principal S) ≤ ENNReal.ofReal (16 * ((1+r)/(1-r))^2) := by sorry
+        (atTop ⊓ Filter.principal S) ≤ ENNReal.ofReal (16 * ((1+r)/(1-r))^2) := by
+  obtain ⟨β,S,_,hs⟩ := OG.fixed_acceleration L r hL hr hr'
+  exact ⟨β,S,hs⟩
 
 theorem logarithmic_restarts_proof (L : ℝ) (hL : 0 < L) :
     ∃ (β : ℕ → ℕ → ℝ) (S : Set ℕ), lowerDensity S = 1 ∧
@@ -28,7 +32,9 @@ theorem logarithmic_restarts_proof (L : ℝ) (hL : 0 < L) :
         performance β L false n ≤ ENNReal.ofReal ((1 + Real.log n) / (n:ℝ)^2)) ∧
       Tendsto (scaled β L false) (atTop ⊓ Filter.principal S) (𝓝 0) ∧
       (∀ k : ℕ, ENNReal.ofReal (1/2) ≤ performance β L false (2^k)) ∧
-      Tendsto (fun k : ℕ => scaled β L false (2^k)) atTop (𝓝 ⊤) := by sorry
+      Tendsto (fun k : ℕ => scaled β L false (2^k)) atTop (𝓝 ⊤) := by
+  obtain ⟨β,S,_,hs⟩ := OG.logarithmic_restarts_proof L hL
+  exact ⟨β,S,hs⟩
 
 /-- Unit steps, with momentum 1/2 on the second step of each pair only. -/
 @[expose] def pairTable (i n : ℕ) : ℝ :=

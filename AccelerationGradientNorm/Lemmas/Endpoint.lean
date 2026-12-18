@@ -77,14 +77,27 @@ theorem shifted (x y g h : E) (L a b : ℝ)
   simp only [inner_sub_right, real_inner_smul_right, real_inner_self_eq_norm_sq]
   linarith
 
-theorem seqT_zero : seqT 0 = 1 := by sorry
+theorem seqT_zero : seqT 0 = 1 := rfl
 
-theorem seqT_succ (n : ℕ) : seqT (n+1) = (1 + Real.sqrt (1+4*seqT n^2))/2 := by sorry
+theorem seqT_succ (n : ℕ) : seqT (n+1) = (1 + Real.sqrt (1+4*seqT n^2))/2 := rfl
 
-theorem t_lower (n : ℕ) : ((n:ℝ)+2)/2 ≤ seqT n := by sorry
+theorem t_lower (n : ℕ) : ((n:ℝ)+2)/2 ≤ seqT n := by
+  induction n with
+  | zero => norm_num [seqT_zero]
+  | succ n ih =>
+    rw [seqT_succ, Nat.cast_succ]
+    have h := Real.sq_sqrt (show 0 ≤ 1 + 4 * seqT n ^2 by positivity)
+    have hn := Real.sqrt_nonneg (1 + 4 * seqT n ^2)
+    have hle : 2 * seqT n ≤ Real.sqrt (1 + 4 * seqT n ^2) := by nlinarith
+    linarith
 
 theorem t_back (m i : ℕ) (hi : i < m) :
-    1 < seqT (m-i) ∧ seqT (m-(i+1))^2 = seqT (m-i)^2 - seqT (m-i) := by sorry
+    1 < seqT (m-i) ∧ seqT (m-(i+1))^2 = seqT (m-i)^2 - seqT (m-i) := by
+  constructor
+  · have hn : (1:ℝ) ≤ ((m-i:ℕ):ℝ) := by exact_mod_cast (show 1 ≤ m-i by omega)
+    linarith [t_lower (m-i)]
+  · rw [show m-i = (m-(i+1)) + 1 by omega, seqT_succ]
+    nlinarith [Real.sq_sqrt (show 0 ≤ 1 + 4 * seqT (m-(i+1)) ^2 by positivity)]
 
 -- The potential W pays for one more gradient at the terminal step.
 theorem telescope (m : ℕ) (Y D g : ℕ → E) (P : ℕ → ℝ)
@@ -93,28 +106,111 @@ theorem telescope (m : ℕ) (Y D g : ℕ → E) (P : ℕ → ℝ)
 
     (hd : ∀ i < m, D (i+1) = D i + (weight m (i+1)-weight m i) • g (i+1)) :
     ‖g (m+1)‖^2 ≤ weight m 0 * (P 0 - P (m+1)) +
-      ⟪D 0,Y (m+1)-Y 0⟫ + seqT m ^4 * ‖D 0‖^2 := by sorry
+      ⟪D 0,Y (m+1)-Y 0⟫ + seqT m ^4 * ‖D 0‖^2 := by
+  let W (i : ℕ) := weight m i * (P i-P (m+1)) +
+    ⟪D i,Y (m+1)-Y i⟫ + seqT (m-i)^4*‖D i‖^2
+  have hstep (i : ℕ) (hi : i < m) : W (i+1) ≤ W i := by
+    obtain ⟨hu,hv⟩ := t_back m i hi
+    obtain ⟨hd',h₁,h₂,h₃⟩ := scalar _ _ hu hv
+    have h := drift _ _ _ _ _ _ _ _ _ _ _ _ _
+      (by unfold weight; positivity : 0 ≤ weight m i)
+      hd' h₁ h₂ h₃ (hy i hi.le) (hp i (i+1)) (hp (m+1) (i+1))
+    dsimp [W]
+    rw [hd i hi]
+    unfold weight at *
+    rw [add_sub_cancel, ← pow_mul] at h
+    exact h
+  have hmono (i : ℕ) (hi : i ≤ m) : W i ≤ W 0 := by
+    induction i with
+    | zero => exact le_rfl
+    | succ i ih => exact (hstep i hi).trans (ih (by omega))
+  have hend : ‖g (m+1)‖^2 ≤ W m := by
+    have h := hy m le_rfl
+    simp only [mult, Nat.sub_self, seqT_zero, one_pow, mul_one, show (2:ℝ)-1 = 1 by norm_num,
+      one_smul] at h
+    simpa [W, weight, seqT_zero] using finalstep _ _ _ _ _ _ h (hp m (m+1))
+  simpa [W] using hend.trans (hmono m le_rfl)
 
 theorem first_data (m : ℕ) :
-    1 < first m ∧ first m ^ 2 - first m = 2 * seqT m ^ 2 ∧ 1 ≤ seqT m := by sorry
+    1 < first m ∧ first m ^ 2 - first m = 2 * seqT m ^ 2 ∧ 1 ≤ seqT m := by
+  have ht : 1 ≤ seqT m := by linarith [t_lower m, Nat.cast_nonneg (α := ℝ) m]
+  unfold first
+  have h := Real.sq_sqrt (show 0 ≤ 1+8*seqT m^2 by positivity)
+  have hn := Real.sqrt_nonneg (1+8*seqT m^2)
+  exact ⟨by nlinarith, by nlinarith, ht⟩
 
 theorem energy (m : ℕ) (x g : ℕ → E) (f : ℕ → ℝ) (L : ℝ) (hL : 0 < L)
     (hp : ∀ i j, ‖g i-g j‖^2 / 2 ≤ L*(f i-f j-⟪g j,x i-x j⟫))
     (hx : ∀ k ≤ m+1, x k = x 0 - (1/L) • ∑ i ∈ Finset.range k,
       table (m+1) i k • g i) :
-    first m ^ 2 * ‖g (m+1)‖^2 ≤ 2 * (L*(f 0-f (m+1))+‖g (m+1)‖^2/2) := by sorry
+    first m ^ 2 * ‖g (m+1)‖^2 ≤ 2 * (L*(f 0-f (m+1))+‖g (m+1)‖^2/2) := by
+  simp only [table, Nat.add_sub_cancel] at hx
+  let D (i : ℕ) := ∑ j ∈ Finset.range (i+1), delta m j • g j
+  let P (i : ℕ) := L * f i - ‖g i‖^2/2
+  let Y (i : ℕ) := L • x i - g i
+  have h0 : D 0 = init m • g 0 := by simp [D,delta]
+  have hd (i : ℕ) (_ : i < m) :
+      D (i+1) = D i + (weight m (i+1)-weight m i) • g (i+1) := by
+    simp only [D, Finset.sum_range_succ (n := i+1), delta, Nat.add_sub_cancel, Nat.succ_ne_zero, ite_false]
+  have hy (i : ℕ) (hi : i ≤ m) : Y i - Y (i+1) = g (i+1) + mult m i • D i := by
+    dsimp only [Y, D]
+    rw [hx (i+1) (by omega), hx i (by omega), shiftSum]
+    simp only [smul_sub, smul_smul, mul_one_div_cancel hL.ne', one_smul]
+    abel
+  have h := telescope m Y D g P (fun i j => shifted _ _ _ _ _ _ _ (hp i j)) hy hd
+  obtain ⟨hu,he,ht⟩ := first_data m
+  have hupos : 0 < first m := by linarith
+  have htpos : 0 < seqT m := by linarith
+  have hd0 : 0 ≤ init m := by unfold init; positivity
+  have hpt : ⟪g 0,Y (m+1)-Y 0⟫ ≤ P (m+1)-P 0 := shifted _ _ _ _ _ _ _ (hp _ _)
+  have ha : weight m 0 - init m = 2 / first m ^ 2 := by
+    simp only [weight, Nat.sub_zero, init]
+    field_simp
+    nlinarith
+  have hb : seqT m ^ 4 * init m ^ 2 = 1 / first m ^ 2 := by
+    unfold init
+    field_simp
+  rw [h0, real_inner_smul_left, norm_smul, Real.norm_eq_abs, mul_pow, sq_abs, ← mul_assoc, hb] at h
+  have hh : ‖g (m+1)‖^2 ≤ (2 / first m ^ 2) * (P 0 - P (m+1)) +
+      1 / first m ^ 2 * ‖g 0‖^2 := by
+    rw [← ha]
+    linarith only [h,mul_le_mul_of_nonneg_left hpt hd0]
+  dsimp only [P] at hh
+  field_simp at hh
+  linarith
 
-theorem credit (m : ℕ) : ((m:ℝ)+2)^2 ≤ 2 * (first m ^ 2 - 1) := by sorry
+theorem credit (m : ℕ) : ((m:ℝ)+2)^2 ≤ 2 * (first m ^ 2 - 1) := by
+  obtain ⟨hu,he,_⟩ := first_data m
+  nlinarith [t_lower m,Nat.cast_nonneg (α := ℝ) m]
 
 theorem exact_upper (m : ℕ) (L : ℝ) (hL : 0 < L) :
-    performance (table (m+1)) L false (m+1) ≤ ENNReal.ofReal (2 / first m ^ 2) := by sorry
+    performance (table (m+1)) L false (m+1) ≤ ENNReal.ofReal (2 / first m ^ 2) := by
+  have ratio {V : Type} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [CompleteSpace V]
+      {r : ℝ≥0∞} (hr : realizes V (table (m+1)) L (m+1) r) :
+      r ≤ ENNReal.ofReal (2 / first m ^ 2) := by
+    obtain ⟨f,g,z,x,hc,hd,hl,hz,hpos,hx,rfl⟩ := hr
+    have h := energy m x (fun i => g (x i)) (fun i => f (x i)) L hL
+      (fun i j => smooth_interpolation hL hc hd hl (x i) (x j)) hx
+    have hu : 0 < first m := by linarith [(first_data m).1]
+    apply ENNReal.ofReal_le_ofReal
+    rw [div_le_div_iff₀ (mul_pos hL (sub_pos.mpr hpos)) (by positivity)]
+    linarith [smooth_gap hL hd hl hz (x (m+1))]
+  apply sSup_le
+  rintro r (hr | ⟨_,d,_,hr⟩) <;> exact ratio hr
 
 theorem bound (L : ℝ) (hL : 0 < L) (n : ℕ) (hn : 1 ≤ n) :
-    performance (table n) L false n ≤ ENNReal.ofReal (4 / ((n:ℝ)+1)^(2:ℝ)) := by sorry
+    performance (table n) L false n ≤ ENNReal.ofReal (4 / ((n:ℝ)+1)^(2:ℝ)) := by
+  obtain _|m := n
+  · omega
+  refine (exact_upper m L hL).trans (ENNReal.ofReal_le_ofReal ?_)
+  have hu : 0 < first m := by linarith [(first_data m).1]
+  rw [Real.rpow_two, Nat.cast_succ, div_le_div_iff₀ (by positivity) (by positivity)]
+  linarith [credit m]
 
 end OG
 
-theorem finite_acceleration_bound (L : ℝ) (hL : 0 < L) : HasEndpoints L 4 2 := by sorry
+theorem finite_acceleration_bound (L : ℝ) (hL : 0 < L) : HasEndpoints L 4 2 :=
+  fun n hn => ⟨OG.table n, OG.bound L hL n hn⟩
 
 end AccelerationGradientNorm
 end

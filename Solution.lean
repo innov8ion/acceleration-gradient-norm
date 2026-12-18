@@ -211,34 +211,44 @@ theorem rgp_identities :
   rgp_identities_proof
 
 open OG
+
+/-- OGM-G in the realized-ratio model. -/
 theorem ogmg_iff (E : Type) [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [CompleteSpace E] (m : ℕ) (L : ℝ) (_hL : 0 < L) (r : ℝ≥0∞) :
     realizes E (table (m+1)) L (m+1) r ↔
     ∃ (f : E → ℝ) (g : E → E) (z : E) (x y : ℕ → E),
       ConvexOn ℝ Set.univ f ∧ (∀ w, HasGradientAt f (g w) w) ∧
       (∀ w v, ‖g w - g v‖ ≤ L * ‖w-v‖) ∧ (∀ w, f z ≤ f w) ∧ f z < f (x 0) ∧
-      Updates m L g x y ∧ r = ENNReal.ofReal (‖g (x (m+1))‖^2 / (L*(f (x 0)-f z))) := by sorry
+      Updates m L g x y ∧ r = ENNReal.ofReal (‖g (x (m+1))‖^2 / (L*(f (x 0)-f z))) :=
+  OG.worst_case_iff m L r
 
+/-- Finite OGM-G rates at horizon m+1. -/
 theorem ogmg_rate (L : ℝ) (hL : 0 < L) (m : ℕ) :
     performance (table (m+1)) L false (m+1) ≤ ENNReal.ofReal (2 / first m ^ 2) ∧
-    performance (table (m+1)) L false (m+1) ≤ ENNReal.ofReal (4 / ((m:ℝ)+2)^2) := by sorry
+    performance (table (m+1)) L false (m+1) ≤ ENNReal.ofReal (4 / ((m:ℝ)+2)^2) := by
+  refine ⟨OG.exact_upper m L hL, ?_⟩
+  simpa only [Real.rpow_two, Nat.cast_succ, add_assoc, one_add_one_eq_two] using
+    OG.bound L hL (m+1) (Nat.succ_pos m)
 
 theorem ogmg_sparse (L : ℝ) (hL : 0 < L) :
     (∃ β : ℕ → ℕ → ℝ,
       β = dyadic ∧ (∀ j : ℕ, let n : ℕ := 2^(j+1) - 1;
         performance β L false n ≤ ENNReal.ofReal (16 / ((n:ℝ)+3)^2)) ∧
       liminf (scaled β L false) atTop = 0 ∧ limsup (scaled β L false) atTop = ⊤) ∧
-    (⨅ β : ℕ → ℕ → ℝ, liminf (scaled β L false) atTop) = 0 := by sorry
+    (⨅ β : ℕ → ℕ → ℝ, liminf (scaled β L false) atTop) = 0 :=
+  OG.sparse_acceleration_bound L hL
 
 theorem ogmg_best (L : ℝ) (hL : 0 < L) :
     ∃ sel : ℕ → ℕ, (∀ n, sel n ≤ n) ∧
       ∀ n : ℕ, 0 < n → bestPerformance dyadic L n ≤ performance dyadic L false (sel n) ∧
-        performance dyadic L false (sel n) ≤ ENNReal.ofReal (64 / ((n:ℝ)+1)^2) := by sorry
+        performance dyadic L false (sel n) ≤ ENNReal.ofReal (64 / ((n:ℝ)+1)^2) :=
+  OG.best64 L hL
 
 theorem ogmg_fixed (L r : ℝ) (hL : 0 < L) (hr : 0 < r) (hr' : r < 1) :
     ∃ (β : ℕ → ℕ → ℝ) (S : Set ℕ), β = blocks (fun k => ⌈(1-r)/(1+r) * 2^k⌉₊) ∧ lowerDensity S = r ∧
       limsup (fun n : ℕ => ENNReal.ofReal ((n:ℝ)^2) * performance β L false n)
-        (atTop ⊓ Filter.principal S) ≤ ENNReal.ofReal (16 * ((1+r)/(1-r))^2) := by sorry
+        (atTop ⊓ Filter.principal S) ≤ ENNReal.ofReal (16 * ((1+r)/(1-r))^2) :=
+  OG.fixed_acceleration L r hL hr hr'
 
 theorem ogmg_spikes (L : ℝ) (hL : 0 < L) (ω : ℕ → ℝ) (hm : Monotone ω)
     (hw : ∀ n, 1 ≤ ω n) (ht : Tendsto ω atTop atTop) :
@@ -246,7 +256,8 @@ theorem ogmg_spikes (L : ℝ) (hL : 0 < L) (ω : ℕ → ℝ) (hm : Monotone ω)
       (∀ n ∈ S, 0 < n ∧ record β n = record β (n-1) ∧
         performance β L false n ≤ ENNReal.ofReal (ω n / (n:ℝ)^2)) ∧
       (∀ k : ℕ, ENNReal.ofReal (1/2) ≤ performance β L false (2^k)) ∧
-      Tendsto (fun k : ℕ => scaled β L false (2^k)) atTop (𝓝 ⊤) := by sorry
+      Tendsto (fun k : ℕ => scaled β L false (2^k)) atTop (𝓝 ⊤) :=
+  OG.density_spikes L hL ω hm hw ht
 
 theorem ogmg_log (L : ℝ) (hL : 0 < L) :
     ∃ (β : ℕ → ℕ → ℝ) (S : Set ℕ), β = blocks (lengths 4 2 (fun n => 1 + Real.log n)) ∧ lowerDensity S = 1 ∧
@@ -254,8 +265,10 @@ theorem ogmg_log (L : ℝ) (hL : 0 < L) :
         performance β L false n ≤ ENNReal.ofReal ((1 + Real.log n) / (n:ℝ)^2)) ∧
       Tendsto (scaled β L false) (atTop ⊓ Filter.principal S) (𝓝 0) ∧
       (∀ k : ℕ, ENNReal.ofReal (1/2) ≤ performance β L false (2^k)) ∧
-      Tendsto (fun k : ℕ => scaled β L false (2^k)) atTop (𝓝 ⊤) := by sorry
+      Tendsto (fun k : ℕ => scaled β L false (2^k)) atTop (𝓝 ⊤) :=
+  OG.logarithmic_restarts_proof L hL
 
+/-- Appendix B. Separation of the hypotheses and comparison of the two guarantees. -/
 theorem separation (L : ℝ) (hL : 0 < L) (b : Bool) :
     (¬ ∀ β, Regular β → FiniteCap β L b) ∧
     (¬ ∀ β, FiniteCap β L b → Regular β) ∧
@@ -263,12 +276,17 @@ theorem separation (L : ℝ) (hL : 0 < L) (b : Bool) :
       liminf (scaled β L b) atTop = ENNReal.ofReal (1/2)) ∧
     (∃ β, Regular β ∧ limsup (scaled β L b) atTop = ENNReal.ofReal 1 ∧
       ENNReal.ofReal (1 / root 1) < ENNReal.ofReal (1/2) ∧
-      ENNReal.ofReal (1/2) ≤ liminf (scaled β L b) atTop) := by sorry
+      ENNReal.ofReal (1/2) ≤ liminf (scaled β L b) atTop) :=
+  OG.separate L hL b
 
+/-- Section 4, footnote to Proposition 7. A smaller constant with a fixed selector. -/
 theorem chained_selector :
     ∃ (β : ℕ → ℕ → ℝ) (sel : ℕ → ℕ), (∀ n, sel n ≤ n) ∧
       ∀ L : ℝ, 0 < L → ∀ n : ℕ, 0 < n →
         bestPerformance β L n ≤ performance β L false (sel n) ∧
-        performance β L false (sel n) ≤ ENNReal.ofReal (36 / ((n:ℝ)+1)^2) := by sorry
+        performance β L false (sel n) ≤ ENNReal.ofReal (36 / ((n:ℝ)+1)^2) := by
+  exact ⟨OG.Carry.chain, OG.Carry.selector, (OG.Carry.selected36 1 one_pos).1,
+    fun L hL => (OG.Carry.selected36 L hL).2⟩
+
 end AccelerationGradientNorm
 end
