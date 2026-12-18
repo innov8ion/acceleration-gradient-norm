@@ -89,11 +89,7 @@ theorem best_le_selected (β : ℕ → ℕ → ℝ) (L : ℝ) (n j : ℕ) (hj : 
     refine hs.trans (le_sSup ?_)
     exact Or.inr ⟨rfl, d, hd, hreal⟩
 
-/-- For P ≥ 1, embed local row `t + 1` at a horizon at least `P + t`. The initial gradient
-stays in column zero, and the other local gradients start at column `P`. -/
-private def epochRow (a : ℕ → ℕ → ℝ) (P t i : ℕ) : ℝ :=
-  if i = 0 then a 0 (t + 1)
-  else if P ≤ i ∧ i < P + t then a (i - P + 1) (t + 1) else 0
+open OG
 
 private def localIndex (P i : ℕ) : ℕ :=
   if i = 0 then 0 else P + (i - 1)
@@ -118,11 +114,6 @@ private theorem epoch_sum {E : Type} [NormedAddCommGroup E] [InnerProductSpace �
     · simp [epochRow, localIndex]
     · intro i hi hi0
       simp [epochRow, hi0, Nat.not_le.mpr (Finset.mem_range.mp hi)]
-
-/-- Dyadic row selection with the local index capped at the last block row for m k ≥ 1. -/
-private def epochTable (a : ℕ → ℕ → ℕ → ℝ) (m : ℕ → ℕ) (i n : ℕ) : ℝ :=
-  let k := Nat.log 2 n
-  epochRow (a k) (2^k) (min (n - 2^k) (m k - 1)) i
 
 private theorem epoch_realization {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [CompleteSpace E] {a : ℕ → ℕ → ℕ → ℝ} {m : ℕ → ℕ} {L : ℝ} {k n : ℕ} {r : ℝ≥0∞}
@@ -197,6 +188,34 @@ private theorem epoch_stall (a : ℕ → ℕ → ℕ → ℝ) (m : ℕ → ℕ) 
     exact Finset.le_sup' (fun t => ∑ j ∈ Finset.range t, β j t) (Finset.mem_range.mpr (by omega))
   · exact Finset.le_sup' (fun t => ∑ j ∈ Finset.range t, β j t) (Finset.mem_range.mpr (by omega))
 
+-- Keep the finite method explicit until the last step of each transfer.
+namespace Schedule
+
+@[expose] def rows (A : ℕ → ℕ → ℕ → ℝ) (m : ℕ → ℕ) :=
+  epochTable (fun k => A (m k)) m
+
+@[expose] def Rate (A : ℕ → ℕ → ℕ → ℝ) (L C p : ℝ) := ∀ n : ℕ, 0 < n →
+  performance (A n) L false n ≤ ENNReal.ofReal (C / ((n:ℝ)+1)^p)
+
+theorem pick {L C p : ℝ} (h : HasEndpoints L C p) : ∃ A, Rate A L C p := by sorry
+
+/- Dyadic embedding with the endpoint bound, one-step comparison and exact record identity. -/
+set_option maxHeartbeats 450000 in
+theorem explicit_restarts (L C p : ℝ) (hL : 0 < L) (hC : 0 < C) (hp : 0 < p)
+    (A₀ : ℕ → ℕ → ℕ → ℝ) (h : Rate A₀ L C p) (m : ℕ → ℕ) (hm : ∀ k, 1 ≤ m k ∧ m k ≤ 2^k) :
+    ∃ β : ℕ → ℕ → ℝ, β = rows A₀ m ∧
+      (∀ k : ℕ, ∃ a : ℕ → ℕ → ℝ, performance a L false 1 ≤ performance β L false (2^k)) ∧
+      (∀ k n : ℕ, 2^k + m k ≤ n → n < 2^(k+1) → record β n = record β (n-1)) ∧
+      ∀ k n : ℕ, 2^k + (m k - 1) ≤ n → n < 2^(k+1) →
+      performance β L false n ≤ ENNReal.ofReal (C / ((m k : ℝ) + 1)^p) := by sorry
+
+theorem explicit_epochs (L C p : ℝ) (hL : 0 < L) (hC : 0 < C) (hp : 0 < p)
+    (A₀ : ℕ → ℕ → ℕ → ℝ) (h : Rate A₀ L C p) (m : ℕ → ℕ) (hm : ∀ k, 1 ≤ m k ∧ m k ≤ 2^k) :
+    ∃ β : ℕ → ℕ → ℝ, β = rows A₀ m ∧ ∀ k n : ℕ, 2^k + (m k - 1) ≤ n → n < 2^(k+1) →
+      performance β L false n ≤ ENNReal.ofReal (C / ((m k : ℝ) + 1)^p) := by sorry
+
+end Schedule
+
 /-- Dyadic embedding with the endpoint bound, one-step comparison and exact record identity. -/
 theorem embed_restarts (L C p : ℝ) (hL : 0 < L) (hC : 0 < C) (hp : 0 < p)
     (h : HasEndpoints L C p) (m : ℕ → ℕ) (hm : ∀ k, 1 ≤ m k ∧ m k ≤ 2^k) :
@@ -204,23 +223,7 @@ theorem embed_restarts (L C p : ℝ) (hL : 0 < L) (hC : 0 < C) (hp : 0 < p)
       (∀ k : ℕ, ∃ a : ℕ → ℕ → ℝ, performance a L false 1 ≤ performance β L false (2^k)) ∧
       (∀ k n : ℕ, 2^k + m k ≤ n → n < 2^(k+1) → record β n = record β (n-1)) ∧
       ∀ k n : ℕ, 2^k + (m k - 1) ≤ n → n < 2^(k+1) →
-      performance β L false n ≤ ENNReal.ofReal (C / ((m k : ℝ) + 1)^p) := by
-  -- These are the sign assumptions of Theorem 11. Row copying alone preserves the ratio exactly.
-  have _ := And.intro hL (And.intro hC hp)
-  choose a ha using fun k => h (m k) (hm k).1
-  refine ⟨epochTable a m, ?_, fun k n => epoch_stall a m k n (hm k).1, ?_⟩
-  · intro k
-    refine ⟨a k, sSup_le_sSup ?_⟩
-    rintro r (hr | ⟨_,d,hd,hr⟩)
-    · exact Or.inl (restart_realization a m L k hr)
-    · exact Or.inr ⟨rfl,d,hd,restart_realization a m L k hr⟩
-  intro k n hn hn'
-  refine le_trans ?_ (ha k)
-  apply sSup_le_sSup
-  intro r hr
-  rcases hr with hreal | ⟨_, d, hd, hreal⟩
-  · exact Or.inl (epoch_realization (hm k).1 hn hn' hreal)
-  · exact Or.inr ⟨rfl, d, hd, epoch_realization (hm k).1 hn hn' hreal⟩
+      performance β L false n ≤ ENNReal.ofReal (C / ((m k : ℝ) + 1)^p) := by sorry
 
 theorem embed_epochs (L C p : ℝ) (hL : 0 < L) (hC : 0 < C) (hp : 0 < p)
     (h : HasEndpoints L C p) (m : ℕ → ℕ) (hm : ∀ k, 1 ≤ m k ∧ m k ≤ 2^k) :

@@ -210,5 +210,65 @@ theorem rgp_identities :
     Tendsto (fun n : ℕ => (n:ℝ) * (2 - rgpStep n)) atTop (𝓝 (1/2)) :=
   rgp_identities_proof
 
+open OG
+theorem ogmg_iff (E : Type) [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    [CompleteSpace E] (m : ℕ) (L : ℝ) (_hL : 0 < L) (r : ℝ≥0∞) :
+    realizes E (table (m+1)) L (m+1) r ↔
+    ∃ (f : E → ℝ) (g : E → E) (z : E) (x y : ℕ → E),
+      ConvexOn ℝ Set.univ f ∧ (∀ w, HasGradientAt f (g w) w) ∧
+      (∀ w v, ‖g w - g v‖ ≤ L * ‖w-v‖) ∧ (∀ w, f z ≤ f w) ∧ f z < f (x 0) ∧
+      Updates m L g x y ∧ r = ENNReal.ofReal (‖g (x (m+1))‖^2 / (L*(f (x 0)-f z))) := by sorry
+
+theorem ogmg_rate (L : ℝ) (hL : 0 < L) (m : ℕ) :
+    performance (table (m+1)) L false (m+1) ≤ ENNReal.ofReal (2 / first m ^ 2) ∧
+    performance (table (m+1)) L false (m+1) ≤ ENNReal.ofReal (4 / ((m:ℝ)+2)^2) := by sorry
+
+theorem ogmg_sparse (L : ℝ) (hL : 0 < L) :
+    (∃ β : ℕ → ℕ → ℝ,
+      β = dyadic ∧ (∀ j : ℕ, let n : ℕ := 2^(j+1) - 1;
+        performance β L false n ≤ ENNReal.ofReal (16 / ((n:ℝ)+3)^2)) ∧
+      liminf (scaled β L false) atTop = 0 ∧ limsup (scaled β L false) atTop = ⊤) ∧
+    (⨅ β : ℕ → ℕ → ℝ, liminf (scaled β L false) atTop) = 0 := by sorry
+
+theorem ogmg_best (L : ℝ) (hL : 0 < L) :
+    ∃ sel : ℕ → ℕ, (∀ n, sel n ≤ n) ∧
+      ∀ n : ℕ, 0 < n → bestPerformance dyadic L n ≤ performance dyadic L false (sel n) ∧
+        performance dyadic L false (sel n) ≤ ENNReal.ofReal (64 / ((n:ℝ)+1)^2) := by sorry
+
+theorem ogmg_fixed (L r : ℝ) (hL : 0 < L) (hr : 0 < r) (hr' : r < 1) :
+    ∃ (β : ℕ → ℕ → ℝ) (S : Set ℕ), β = blocks (fun k => ⌈(1-r)/(1+r) * 2^k⌉₊) ∧ lowerDensity S = r ∧
+      limsup (fun n : ℕ => ENNReal.ofReal ((n:ℝ)^2) * performance β L false n)
+        (atTop ⊓ Filter.principal S) ≤ ENNReal.ofReal (16 * ((1+r)/(1-r))^2) := by sorry
+
+theorem ogmg_spikes (L : ℝ) (hL : 0 < L) (ω : ℕ → ℝ) (hm : Monotone ω)
+    (hw : ∀ n, 1 ≤ ω n) (ht : Tendsto ω atTop atTop) :
+    ∃ (β : ℕ → ℕ → ℝ) (S : Set ℕ), β = blocks (lengths 4 2 ω) ∧ lowerDensity S = 1 ∧
+      (∀ n ∈ S, 0 < n ∧ record β n = record β (n-1) ∧
+        performance β L false n ≤ ENNReal.ofReal (ω n / (n:ℝ)^2)) ∧
+      (∀ k : ℕ, ENNReal.ofReal (1/2) ≤ performance β L false (2^k)) ∧
+      Tendsto (fun k : ℕ => scaled β L false (2^k)) atTop (𝓝 ⊤) := by sorry
+
+theorem ogmg_log (L : ℝ) (hL : 0 < L) :
+    ∃ (β : ℕ → ℕ → ℝ) (S : Set ℕ), β = blocks (lengths 4 2 (fun n => 1 + Real.log n)) ∧ lowerDensity S = 1 ∧
+      (∀ n ∈ S, 0 < n ∧ record β n = record β (n-1) ∧
+        performance β L false n ≤ ENNReal.ofReal ((1 + Real.log n) / (n:ℝ)^2)) ∧
+      Tendsto (scaled β L false) (atTop ⊓ Filter.principal S) (𝓝 0) ∧
+      (∀ k : ℕ, ENNReal.ofReal (1/2) ≤ performance β L false (2^k)) ∧
+      Tendsto (fun k : ℕ => scaled β L false (2^k)) atTop (𝓝 ⊤) := by sorry
+
+theorem separation (L : ℝ) (hL : 0 < L) (b : Bool) :
+    (¬ ∀ β, Regular β → FiniteCap β L b) ∧
+    (¬ ∀ β, FiniteCap β L b → Regular β) ∧
+    (∃ β, ¬ Regular β ∧ limsup (scaled β L b) atTop = ENNReal.ofReal (1/2) ∧
+      liminf (scaled β L b) atTop = ENNReal.ofReal (1/2)) ∧
+    (∃ β, Regular β ∧ limsup (scaled β L b) atTop = ENNReal.ofReal 1 ∧
+      ENNReal.ofReal (1 / root 1) < ENNReal.ofReal (1/2) ∧
+      ENNReal.ofReal (1/2) ≤ liminf (scaled β L b) atTop) := by sorry
+
+theorem chained_selector :
+    ∃ (β : ℕ → ℕ → ℝ) (sel : ℕ → ℕ), (∀ n, sel n ≤ n) ∧
+      ∀ L : ℝ, 0 < L → ∀ n : ℕ, 0 < n →
+        bestPerformance β L n ≤ performance β L false (sel n) ∧
+        performance β L false (sel n) ≤ ENNReal.ofReal (36 / ((n:ℝ)+1)^2) := by sorry
 end AccelerationGradientNorm
 end

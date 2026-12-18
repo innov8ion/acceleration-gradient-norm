@@ -30,7 +30,16 @@
     "AccelerationGradientNorm.heavy_ball_records",
     "AccelerationGradientNorm.one_step",
     "AccelerationGradientNorm.displacement",
-    "AccelerationGradientNorm.rgp_identities"
+    "AccelerationGradientNorm.rgp_identities",
+    "AccelerationGradientNorm.ogmg_iff",
+    "AccelerationGradientNorm.ogmg_rate",
+    "AccelerationGradientNorm.ogmg_sparse",
+    "AccelerationGradientNorm.ogmg_best",
+    "AccelerationGradientNorm.ogmg_fixed",
+    "AccelerationGradientNorm.ogmg_spikes",
+    "AccelerationGradientNorm.ogmg_log",
+    "AccelerationGradientNorm.separation",
+    "AccelerationGradientNorm.chained_selector"
   ],
   "definition_names": [],
   "permitted_axioms": [

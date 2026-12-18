@@ -1,8 +1,8 @@
 {
-  "challenge_sha256": "8c8320cb7b641541d60ba0d0ca5e72c01d82cbf4270943ec823dec1733a98a9f",
-  "comparator_sha256": "a240b5d152f53016386a63853c20c28e7ef3be003ad8b6fe316fb6e65c782e61",
-  "auditor": "Claude Opus 5.5 High",
+  "challenge_sha256": "d12c632a402b9ae5cb5f79c9a6952a1ccb3664deef3288e9f0a11eb8be86e7ca",
+  "comparator_sha256": "77939600d3914971da60d4d6180b4c1423501c9346f356680331b1f833cdc289",
+  "auditor": "Claude Opus 5.5 (High requested)",
   "drafter": "GPT-6.3 Astra High",
   "same_model_audit": false,
-  "recorded_utc": "2026-12-17T18:21:23Z"
+  "recorded_utc": "2026-12-18T00:08:49Z"
 }

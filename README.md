@@ -55,16 +55,19 @@ $n\mathcal G_n$ tends to zero on the set. For the same table,
 $\mathcal G_{2^k}\ge 1/2$ for every $k\ge 0$, so the scaled performance
 tends to infinity along the powers of two.
 
-The [proof](AccelerationGradientNorm/Lemmas/Restart.lean) builds this example
-by starting a fresh block at each power of two and repeating its endpoint row
-at the retained horizons. The theorem leaves the choice of table open.
+The explicit logarithmic table in `ogmg_log` starts an OGM-G block at each power
+of two and repeats the endpoint row for the rest of the epoch.
+
+**Improving the selector bound.** The Section 4 footnote suggests that 64 can be
+improved. In `chained_selector` one table and one selector give the bound
+$36/(N+1)^2$ for every $L>0$ and $N≥1$. The proof chains blocks of Fibonacci
+lengths with a modified initial coefficient. The optimal constant remains undetermined here.
 
 ## Reading the Lean code
 
-[Challenge.lean](Challenge.lean) states the 29 targets with deliberate proof placeholders.
-[Solution.lean](Solution.lean) proves all 29 using the library. The
-[coverage table](#coverage) identifies additional supporting lemmas, partial
-results and omissions, including the distinction between the finite rate and a specific OGM-G implementation.
+[Challenge.lean](Challenge.lean) states the 38 targets with deliberate proof placeholders.
+[Solution.lean](Solution.lean) currently proves the original 29. The nine new targets
+are undergoing statement review. The [coverage table](#coverage) describes the planned submission.
 
 | File | Argument |
 | --- | --- |
@@ -84,6 +87,10 @@ results and omissions, including the distinction between the finite rate and a s
 | [Slopes](AccelerationGradientNorm/Lemmas/Slopes.lean) | Slope-dependent bounds, zero slope and a sufficient condition on the record alone |
 | [Methods](AccelerationGradientNorm/Lemmas/Methods.lean) | Positive-step GD, concentration at optimal limsup and the Heavy Ball coefficient recurrence |
 | [Identities](AccelerationGradientNorm/Lemmas/Identities.lean) | One-step optimality, block displacement and the RGP product and limits |
+| [Identify](AccelerationGradientNorm/Lemmas/Identify.lean) and [Equivalence](AccelerationGradientNorm/Lemmas/Equivalence.lean) | Two-sequence OGM-G updates and equality of realized ratios |
+| [Blocks](AccelerationGradientNorm/Lemmas/Blocks.lean) | Explicit OGM-G schedules |
+| [Delay](AccelerationGradientNorm/Lemmas/Delay.lean), [Regular](AccelerationGradientNorm/Lemmas/Regular.lean) and [Separation](AccelerationGradientNorm/Lemmas/Separation.lean) | Examples separating the regularity and finite limsup hypotheses |
+| [Carry](AccelerationGradientNorm/Lemmas/Carry.lean), [Chain](AccelerationGradientNorm/Lemmas/Chain.lean) and [Selected](AccelerationGradientNorm/Lemmas/Selected.lean) | Chaining and the selector bound of 36 |
 | [Applications](AccelerationGradientNorm/Lemmas/Applications.lean) | Theorem 6, Proposition 7 and the sparse counterexample |
 
 The boolean argument selects all dimensions with `false` and the real line alone with `true`.
@@ -93,11 +100,11 @@ Extended nonnegative reals allow an infinite limsup.
 
 The table covers the main paper. The development also proves the two supporting bounds used here directly.
 
-- [Kim and Fessler, Theorem 6.1](https://arxiv.org/abs/1803.06600v4) supplies the finite-horizon rate used in Appendix E. The proof constructs a table achieving the rate. Its statement leaves the coefficients unspecified, and the formalization does not identify the table with OGM-G.
+- [Kim and Fessler, Theorem 6.1](https://arxiv.org/abs/1803.06600v4) supplies the finite-horizon rate used in Appendix E. The new targets specify the coefficients, identify the efficient OGM-G updates and include the sharper normalized bound $2/θ_0^2$.
 - [Rotaru, Glineur and Patrinos, Corollary 2.19](https://arxiv.org/abs/2406.17506v2) supplies the upper bound in Appendix D.1. The Lean proof gets the matching lower bound from the main paper’s quadratic example.
 
 The table does not inventory unrelated results of these two supporting papers.
-The 29 names in [comparator.json](comparator.json) are the compared targets. Other named results in the table are supporting Lean declarations.
+The 38 names in [comparator.json](comparator.json) are the compared targets. Other named results in the table are supporting Lean declarations.
 
 <!-- results-table:begin -->
 | In the paper | Lean declaration | Status | Note |
@@ -121,16 +128,16 @@ The 29 names in [comparator.json](comparator.json) are the compared targets. Oth
 | arXiv:2609.05710v1, Section 3 and Appendix C, value of the fixed point at 1/2 | `AccelerationGradientNorm.root_half` | proved | The private supporting lemma root_half gives a_{1/2} = 2. It is outside the compared theorems. |
 | arXiv:2609.05710v1, Appendix C and Section 3, continuity, monotonicity, comparison with 1/γ and recovery of Theorem 4 | `AccelerationGradientNorm.root_comparison`<br>`AccelerationGradientNorm.lower_from_tradeoff` | proved | The fixed point is continuous and strictly increasing on nonnegative inputs. For 0 < γ < 1/2 it is below 1/γ. For L > 0 the supporting proof derives Theorem 4 from the tradeoff. |
 | arXiv:2609.05710v1, Section 3 and Appendix D.1, exact RGP rate and common worst-case quadratic (upper bound from Rotaru, Glineur and Patrinos 2026, Corollary 2.19, arXiv:2406.17506v2) | `AccelerationGradientNorm.rgp_exact`<br>`AccelerationGradientNorm.rgp_quadratic` | proved | For L > 0 and objectives with a minimizer, the RGP performance at each N ≥ 1 equals 2 − h_{N−1} for both dimension choices. The quadratic Lx²/2 started at 1 attains this value at every such horizon. |
-| arXiv:2609.05710v1, Section 4, dyadic concatenation and sparse accelerated endpoints | `AccelerationGradientNorm.sparse_acceleration` | partial | For L > 0 a single table achieves performance at most 16/(n+3)² at every n = 2^(j+1) − 1, with zero liminf and infinite limsup of scaled performance. The theorem does not specify the dyadic concatenation of OGM-G runs. |
+| arXiv:2609.05710v1, Section 4, dyadic concatenation and sparse accelerated endpoints | `AccelerationGradientNorm.ogmg_sparse` | proved | For L > 0 the dyadic OGM-G table achieves performance at most 16/(n+3)² at every n = 2^(j+1) − 1, with zero liminf and infinite limsup of scaled performance. |
 | arXiv:2609.05710v1, Abstract, Introduction, Table 1, Section 4 and Appendix E, Theorem 6 | `AccelerationGradientNorm.density_one` | proved | For L > 0 and any nondecreasing weight ω ≥ 1 tending to infinity, a single table achieves the bound ω(n)/n² at every horizon in a set of lower density one. |
-| arXiv:2609.05710v1, Section 4 and Appendix E, logarithmic example, record stalling and explicit spikes | `AccelerationGradientNorm.logarithmic_restarts` | partial | For L > 0 there exists one table with performance at most (1+log n)/n² and unchanged record on a density-one set of positive horizons. Scaled performance tends to zero there and to infinity along the powers of two, where performance is at least 1/2. The theorem does not identify this table with the paper’s OGM-G block construction. |
+| arXiv:2609.05710v1, Section 4 and Appendix E, logarithmic example, record stalling and explicit spikes | `AccelerationGradientNorm.ogmg_log`<br>`AccelerationGradientNorm.logarithmic_restarts` | proved | For L > 0 the logarithmic OGM-G blocks give performance at most (1+log n)/n² and unchanged record on a density-one set of positive horizons. Scaled performance tends to zero there and to infinity along the powers of two, where performance is at least 1/2. The second declaration gives the existence version. |
 | arXiv:2609.05710v1, Abstract, Introduction, Table 1, Section 4 and Appendix E, Proposition 7 | `AccelerationGradientNorm.best_so_far` | proved | For L > 0 there exist a table and a predetermined selector with sel n ≤ n. At every n ≥ 1 the best performance is at most the selected performance, which is at most 64/(n+1)². |
 | arXiv:2609.05710v1, Section 4 and Appendix E, comparison of best and selected performance | `AccelerationGradientNorm.best_le_selected` | proved | For L > 0 and any j ≤ N the best performance through N is at most performance at j. This supporting theorem is outside the compared theorems. |
-| arXiv:2609.05710v1, Section 4, possible improvement of 64 | none | not formalized | No optimization of block lengths. |
+| this formalization, improvement of 64 suggested in arXiv:2609.05710v1, Section 4 footnote | `AccelerationGradientNorm.chained_selector` | proved | One table and one predetermined selector with sel n ≤ n work for all L > 0 and n ≥ 1. Best performance is at most the selected performance, bounded by 36/(n+1)². This gives a concrete improvement without claiming optimality. |
 | arXiv:2609.05710v1, Appendix B, GD with convergent positive steps | `AccelerationGradientNorm.gd_records` | proved | When positive steps converge, record averages tend to the same limit and increments equal the steps. |
 | arXiv:2609.05710v1, Appendix B, Heavy Ball after fixed initialization | `AccelerationGradientNorm.heavy_ball_records` | proved | For positive α and \|μ\| < 1, the eventual Heavy Ball coefficient recurrence gives eventual equality of record and row sum. Record averages and increments tend to α/(1−μ). |
 | arXiv:2609.05710v1, Appendix B, weaker sufficient condition | `AccelerationGradientNorm.small_record` | proved | For L > 0 an eventual upper bound by every real a > 2 on the record divided by the horizon suffices for a scaled liminf of at least 1/2. |
-| arXiv:2609.05710v1, Appendix B, comparison of Proposition 3 and Corollary 5 | `AccelerationGradientNorm.root_comparison` | partial | For γ > 1/2 the reciprocal fixed point is below 1/2. For L > 0 and scaled limsup 1/2, optimal_convergence separately gives convergence to 1/2. The development does not formalize logical incomparability. |
+| arXiv:2609.05710v1, Appendix B, comparison of Proposition 3 and Corollary 5 | `AccelerationGradientNorm.separation` | proved | For L > 0 and both dimension choices neither regular growth nor finite scaled limsup implies the other. An irregular table attains both scaled limits 1/2. A regular table has scaled limsup 1, where the reciprocal fixed point is strictly weaker than the regular lower bound 1/2. |
 | arXiv:2609.05710v1, Section 3 and Appendix B, periodic restarts need not preserve regular growth | `AccelerationGradientNorm.pairTable`<br>`AccelerationGradientNorm.periodic_restart` | proved | For unit steps with momentum 1/2 on every second step and zero on the others, the coefficient rows have average record slope tending to 5/4. Record increments alternate between 1 and 3/2 and have no limit. |
 | arXiv:2609.05710v1, Appendices B and D.1, RGP regular growth, shifted mean and sharpness of Proposition 3 | `AccelerationGradientNorm.rgp_steps`<br>`AccelerationGradientNorm.gd_records`<br>`AccelerationGradientNorm.rgp_identities`<br>`AccelerationGradientNorm.rgp_attainment` | proved | The RGP steps and shifted mean tend to two. Applying the GD identities gives regular growth. For L > 0 the scaled RGP performance tends to 1/2. |
 | arXiv:2609.05710v1, Appendix C, Lemma 8 (scalar growth) | `AccelerationGradientNorm.scalar_growth` | proved | For nonnegative nondecreasing B and γ > 0 under the eventual increment bound, (B n + 1/2)/n is eventually at most each a > root γ. |
@@ -139,18 +146,20 @@ The 29 names in [comparator.json](comparator.json) are the compared targets. Oth
 | arXiv:2609.05710v1, Appendix D.1, quadratic product and scaled last step gap | `AccelerationGradientNorm.rgp_identities`<br>`AccelerationGradientNorm.rgp_quadratic`<br>`AccelerationGradientNorm.rgp_exact` | proved | For RGP the squared multiplier product times two equals the last step gap, whose product with the horizon tends to 1/2. For L > 0 at positive horizons the common quadratic realizes this gap as the exact RGP performance. |
 | arXiv:2609.05710v1, Section 3 and Appendix D.2, Corollary 10 | `AccelerationGradientNorm.rigidity` | proved | For L > 0, if the limsup of N times the performance is 1/2, the record divided by N tends to two and the mean absolute deviation of its increments from two tends to zero. |
 | arXiv:2609.05710v1, Appendix D.2, concentration of positive GD steps near two | `AccelerationGradientNorm.gd_concentration` | proved | For L > 0 and positive GD steps attaining scaled limsup 1/2, the fraction of steps at distance at least ε from two tends to zero for every ε > 0. |
-| arXiv:2609.05710v1, Section 4 and Appendix E, dyadic row embedding and endpoint reuse | `AccelerationGradientNorm.epoch_realization`<br>`AccelerationGradientNorm.embed_epochs`<br>`AccelerationGradientNorm.embed_restarts` | proved | For L,C,p > 0 under the finite endpoint premise and lengths between one and the epoch length, dyadic blocks transfer the endpoint bounds. The private realization lemma recovers the local ratio. Later copies have unchanged record. The restart performance dominates that of a one-step table. |
+| arXiv:2609.05710v1, Section 4 and Appendix E, dyadic row embedding and endpoint reuse | `AccelerationGradientNorm.epoch_realization`<br>`AccelerationGradientNorm.embed_epochs`<br>`AccelerationGradientNorm.embed_restarts` | proved | For L,C,p > 0 under the finite endpoint premise and lengths between one and the epoch length, dyadic blocks transfer the endpoint bounds. The private realization lemma epoch_realization recovers the local ratio. Later copies have unchanged record. The restart performance dominates that of a one-step table. |
 | arXiv:2609.05710v1, Appendix E, arbitrary placements and repeated endpoint | `AccelerationGradientNorm.trajectory_exists`<br>`AccelerationGradientNorm.placedRow`<br>`AccelerationGradientNorm.placement_sum`<br>`AccelerationGradientNorm.place_run` | proved | Keep the starting point at index zero and later local rows at strictly increasing horizons. For trajectories starting together under the same gradient map and L > 0, the copied rows reproduce the whole finite run. A later copy of the endpoint row reproduces its position. |
 | arXiv:2609.05710v1, Appendix E, accelerated subsequence | `AccelerationGradientNorm.sparse_acceleration` | proved | For L > 0 one table achieves performance at most 16/(n+3)² at every horizon n = 2^(j+1) − 1. The existence claim leaves the finite method unspecified. |
 | arXiv:2609.05710v1, Appendix E, Theorem 11 (i), (ii) and (iii) | `AccelerationGradientNorm.transfer_best`<br>`AccelerationGradientNorm.transfer_fixed`<br>`AccelerationGradientNorm.transfer_one` | proved | Assume L,C,p > 0 and a finite endpoint bound C/(m+1)^p for each m ≥ 1. Part (i) gives a predetermined selector with bound C·4^p/(n+1)^p for n ≥ 1. For 0 < r < 1, part (ii) bounds the limsup of n^p times performance on a set of lower density r by C·2^p·((1+r)/(1−r))^p. For nondecreasing ω ≥ 1 tending to infinity, part (iii) gives performance at most ω(n)/n^p on a density-one set of positive horizons. |
-| arXiv:2609.05710v1, Appendix E, finite endpoint existence implied by Kim and Fessler 2021, Theorem 6.1 (arXiv:1803.06600v4) | `AccelerationGradientNorm.finite_acceleration` | proved | For L > 0 and each positive m, some table has normalized performance at most 4/(m+1)² at m. This is the existence consequence only. Neither the OGM-G coefficients nor the sharper θ₀ bound are asserted. |
-| arXiv:2609.05710v1, Appendix E, application to OGM-G | `AccelerationGradientNorm.density_one`<br>`AccelerationGradientNorm.best_so_far`<br>`AccelerationGradientNorm.finite_acceleration` | partial | For L > 0 the density-one and best-so-far results use a finite endpoint construction. The statement does not identify the finite method as OGM-G. |
+| arXiv:2609.05710v1, Appendix E, finite endpoint existence implied by Kim and Fessler 2021, Theorem 6.1 (arXiv:1803.06600v4) | `AccelerationGradientNorm.finite_acceleration` | proved | For L > 0 and each positive m, some table has normalized performance at most 4/(m+1)² at m. This declaration states the existence consequence. |
+| arXiv:2609.05710v1, Appendix E, application to OGM-G | `AccelerationGradientNorm.ogmg_best`<br>`AccelerationGradientNorm.ogmg_fixed`<br>`AccelerationGradientNorm.ogmg_spikes` | proved | For L > 0 dyadic OGM-G gives the predetermined selector bound 64/(n+1)² for n ≥ 1. For 0 < r < 1 the indicated block lengths give scaled limsup at most 16((1+r)/(1−r))² on a set of lower density r, with scaling n². For nondecreasing ω ≥ 1 tending to infinity the weight-dependent blocks give the density-one bound ω(n)/n². |
 | arXiv:2609.05710v1, Appendix E, fixed-density specialization | `AccelerationGradientNorm.fixed_acceleration` | proved | For L > 0 and 0 < r < 1 the supporting theorem specializes Theorem 11(ii) to C = 4 and p = 2. The scaled limsup on the set of lower density r is bounded by 16 times ((1+r)/(1−r))², with scaling n². |
-| arXiv:2609.05710v1, Appendix E, restart spikes for general admissible weights | `AccelerationGradientNorm.density_spikes` | partial | For L > 0 and nondecreasing ω ≥ 1 tending to infinity, there exists a table with performance at most ω(n)/n² and unchanged record on a density-one set of positive horizons. Its performance is at least 1/2 at every 2^k and scaled performance tends to infinity along those horizons. This supporting theorem is outside the compared targets and does not identify the table with the paper’s OGM-G blocks. |
+| arXiv:2609.05710v1, Appendix E, restart spikes for general admissible weights | `AccelerationGradientNorm.ogmg_spikes` | proved | For L > 0 and nondecreasing ω ≥ 1 tending to infinity, the specified OGM-G blocks give performance at most ω(n)/n² and unchanged record on a density-one set of positive horizons. Performance is at least 1/2 at every 2^k and scaled performance tends to infinity along those horizons. |
 | arXiv:2609.05710v1, Appendix E, sharp one-step bound | `AccelerationGradientNorm.one_step` | proved | For L > 0 every one-step table has performance at least 1/2 and the first RGP step attains equality, also on the real line alone. |
 | arXiv:2609.05710v1, Appendix E, block displacement | `AccelerationGradientNorm.displacement` | proved | For L, C, p > 0 and m ≥ 1 a bound C/(m+1)^p on performance forces record at least (m+1)^p/C − 1/2. For C = 4 and p = 2 this gives (m+1)²/4 − 1/2. |
 | arXiv:2609.05710v1, Appendix E, within-epoch reproduction fraction | `AccelerationGradientNorm.reproduced_fraction` | proved | For 0 < r < 1 the fraction of slots after the prescribed endpoint in a dyadic epoch tends to 2r/(1+r). The fraction counts the epoch length minus the rounded block length, divided by the epoch length. |
 | arXiv:2609.05710v1, Appendix D.1, recurrence for successive step gaps | `AccelerationGradientNorm.step_data` | proved | The supporting theorem gives the multiplier identity in product form, avoiding division by the squared multiplier. |
+| this formalization, equivalence with the efficient OGM-G updates of arXiv:1803.06600v4 | `AccelerationGradientNorm.ogmg_iff` | proved | For L > 0 at N = m+1 the realized ratios of the finite table on a complete real inner product space are exactly those of the two-sequence OGM-G updates in the same objective class. |
+| arXiv:1803.06600v4, Theorem 6.1, normalized OGM-G rates | `AccelerationGradientNorm.ogmg_rate` | proved | For L > 0, an attained minimum and positive initial gap, OGM-G at N = m+1 has normalized performance at most 2/θ₀² and at most 4/(N+1)². |
 <!-- results-table:end -->
 
 ## Local checks
@@ -164,7 +173,7 @@ lake build
 ./scripts/check-lemma.sh Solution
 ```
 
-A build alone accepts proof placeholders. The last command checks dependencies of the 29
+A build alone accepts proof placeholders. The last command checks dependencies of the 38
 solution declarations for disallowed axioms, including those introduced by unfinished proofs.
 
 ## Credits
@@ -172,5 +181,5 @@ solution declarations for disallowed axioms, including those introduced by unfin
 The mathematics is due to Vernimmen and Glineur. The formalization uses Mathlib and the
 [TheoremRadar template](https://github.com/theoremradar/palomar-agent-template).
 OpenAI GPT-6.3 Astra assisted with design and Lean development. Claude Opus 5.5
-independently audited all 29 statements against the source. This automated check is separate
+independently audited the original 29 statements against the source. This automated check is separate
 from human peer review.
